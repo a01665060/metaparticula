@@ -76,10 +76,6 @@ const dom = {
   closestBranchBadge: document.getElementById("closest-branch-badge"),
   guessHistory: document.getElementById("guess-history"),
   btnToggleDiscarded: document.getElementById("btn-toggle-discarded"),
-  btnZoomOut: document.getElementById("btn-zoom-out"),
-  zoomLabel: document.getElementById("zoom-label"),
-  btnZoomIn: document.getElementById("btn-zoom-in"),
-  btnZoomFit: document.getElementById("btn-zoom-fit"),
   treeViewport: document.getElementById("tree-viewport"),
   treeStage: document.getElementById("tree-stage"),
   treeRoot: document.getElementById("tree-root"),
@@ -378,7 +374,6 @@ function startChallengeRound(targetId) {
   dom.tabPractice.setAttribute("aria-selected", "false");
   dom.btnNewPractice.classList.add("hidden");
   dom.challengeBanner.classList.remove("hidden");
-  state.treeZoom = 1;
   renderAll();
 }
 
@@ -393,42 +388,6 @@ function setMobileView(view) {
   }
 }
 
-function initTreePan() {
-  let isPanning = false;
-  let startX = 0;
-  let startY = 0;
-  let startScrollLeft = 0;
-  let startScrollTop = 0;
-
-  dom.treeViewport.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0 || e.pointerType === "touch") return;
-    if (e.target.closest("button")) return;
-    isPanning = true;
-    startX = e.clientX;
-    startY = e.clientY;
-    startScrollLeft = dom.treeViewport.scrollLeft;
-    startScrollTop = dom.treeViewport.scrollTop;
-    dom.treeViewport.classList.add("is-panning");
-    dom.treeViewport.setPointerCapture(e.pointerId);
-  });
-
-  dom.treeViewport.addEventListener("pointermove", (e) => {
-    if (!isPanning) return;
-    dom.treeViewport.scrollLeft = startScrollLeft - (e.clientX - startX);
-    dom.treeViewport.scrollTop = startScrollTop - (e.clientY - startY);
-  });
-
-  const endPan = () => {
-    if (!isPanning) return;
-    isPanning = false;
-    dom.treeViewport.classList.remove("is-panning");
-  };
-
-  dom.treeViewport.addEventListener("pointerup", endPan);
-  dom.treeViewport.addEventListener("pointercancel", endPan);
-  dom.treeViewport.addEventListener("pointerleave", endPan);
-}
-
 async function init() {
   initTheme();
   state.stats = loadStats();
@@ -440,7 +399,6 @@ async function init() {
 
     populateChallengeSelect();
     bindEvents();
-    initTreePan();
 
     const params = new URLSearchParams(window.location.search);
     const challengeCode = params.get("reto");
@@ -481,18 +439,6 @@ function bindEvents() {
     state.hideDiscarded = !state.hideDiscarded;
     if (state.lastTreeData) renderTree(state.lastTreeData);
   });
-
-  dom.btnZoomOut.addEventListener("click", () => {
-    state.treeZoom = Math.max(0.45, Math.round((state.treeZoom - 0.15) * 100) / 100);
-    applyTreeZoom();
-  });
-
-  dom.btnZoomIn.addEventListener("click", () => {
-    state.treeZoom = Math.min(1.5, Math.round((state.treeZoom + 0.15) * 100) / 100);
-    applyTreeZoom();
-  });
-
-  dom.btnZoomFit.addEventListener("click", fitTreeToViewport);
 
   window.addEventListener("resize", () => {
     if (state.resizeTimer) clearTimeout(state.resizeTimer);
@@ -580,7 +526,6 @@ function startMode(mode, forceNewPractice = false) {
 
   clearChallengeParamFromUrl();
   state.mode = mode;
-  state.treeZoom = 1;
 
   dom.tabDaily.classList.toggle("active", mode === "daily");
   dom.tabDaily.setAttribute("aria-selected", String(mode === "daily"));
@@ -908,20 +853,8 @@ function applyTreeZoom() {
   dom.treeRoot.style.width = `${width}px`;
   dom.treeRoot.style.height = `${height}px`;
   dom.treeRoot.style.transform = `scale(${zoom})`;
-  dom.treeStage.style.width = `${Math.ceil(width * zoom)}px`;
+  dom.treeStage.style.width = `${Math.floor(width * zoom)}px`;
   dom.treeStage.style.height = `${Math.ceil(height * zoom)}px`;
-  dom.zoomLabel.textContent = `${Math.round(zoom * 100)}%`;
-}
-
-function fitTreeToViewport() {
-  const { width } = state.lastCanvasSize;
-  const vw = dom.treeViewport.clientWidth;
-  if (!width || !vw) return;
-  const fit = Math.min(1, Math.max(0.45, (vw - 12) / width));
-  state.treeZoom = Math.round(fit * 100) / 100;
-  applyTreeZoom();
-  dom.treeViewport.scrollLeft = 0;
-  dom.treeViewport.scrollTop = 0;
 }
 
 function renderTree(treeData) {
@@ -1038,11 +971,11 @@ function renderTree(treeData) {
 
   const rootLayout = buildLayoutNode(rootId);
 
-  const H_GAP = 18;
-  const V_GAP = 54;
-  const STAGGER_Y = 22;
-  const PAD_X = 28;
-  const PAD_Y = 24;
+  const H_GAP = 14;
+  const V_GAP = 46;
+  const STAGGER_Y = 24;
+  const PAD_X = 16;
+  const PAD_Y = 18;
 
   function computeWidths(ln) {
     if (ln.children.length === 0) {
@@ -1091,15 +1024,10 @@ function renderTree(treeData) {
 
   assignCoords(rootLayout, PAD_X, PAD_Y);
 
-  const contentW = rootLayout.subtreeWidth + PAD_X * 2;
-  const viewportW = Math.max(0, dom.treeViewport.clientWidth - 4);
-  const canvasW = Math.max(contentW, viewportW);
+  const canvasW = rootLayout.subtreeWidth + PAD_X * 2;
   const canvasH = maxBottom + PAD_Y * 2;
-  const shiftX = (canvasW - contentW) / 2;
 
   for (const ln of layoutNodes.values()) {
-    ln.x += shiftX;
-    ln.cx += shiftX;
     ln.el.style.left = `${Math.round(ln.x)}px`;
     ln.el.style.top = `${Math.round(ln.y)}px`;
   }
@@ -1141,20 +1069,14 @@ function renderTree(treeData) {
   drawEdges(rootLayout);
   dom.treeRoot.insertBefore(svg, nodesLayer);
 
+  const vw = Math.max(240, dom.treeViewport.clientWidth - 8);
+  const vh = Math.max(280, dom.treeViewport.clientHeight - 8);
+  const scaleX = vw / canvasW;
+  const scaleY = vh / canvasH;
+  state.treeZoom = Math.min(1, scaleX, Math.max(0.68, scaleY));
+
   state.lastCanvasSize = { width: canvasW, height: canvasH };
   applyTreeZoom();
-
-  const focusId = state.finished ? state.target.id : bestLcaId;
-  const focusNode = layoutNodes.get(focusId);
-  if (focusNode) {
-    const targetLeft = focusNode.cx * state.treeZoom - dom.treeViewport.clientWidth / 2;
-    const targetTop = (focusNode.y + focusNode.h / 2) * state.treeZoom - dom.treeViewport.clientHeight / 2;
-    dom.treeViewport.scrollTo({
-      left: Math.max(0, targetLeft),
-      top: Math.max(0, targetTop),
-      behavior: "auto",
-    });
-  }
 }
 
 function inspectNode(nodeId) {

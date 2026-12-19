@@ -114,43 +114,71 @@ export function searchParticles(query, nodes, guessedIds) {
 }
 
 /**
- * Construye el subárbol descubierto a partir de todos los intentos hechos.
- * También determina el ancestro común más profundo confirmado hasta ahora.
+ * Construye el subárbol descubierto estilo Metazooa (comprimido por LCAs):
+ * - Un intento suelto cuelga directo de su último ancestro común con la secreta.
+ * - Dos o más intentos de una misma rama descartada se agrupan bajo su categoría común.
+ * - Las categorías intermedias con un solo hijo visible se omiten para mantener el árbol limpio.
  */
 export function buildDiscoveredTree(guesses, targetId, nodeMap, isFinished) {
-  const visibleNodeIds = new Set(["root"]);
   let bestLcaId = "root";
   let bestDepth = 0;
+  const guessedSet = new Set();
 
   for (const g of guesses) {
-    for (const id of g.guessPath) {
-      visibleNodeIds.add(id);
-    }
+    guessedSet.add(g.guessId);
     if (g.sharedDepth >= bestDepth) {
       bestDepth = g.sharedDepth;
       bestLcaId = g.lcaId;
     }
   }
 
-  // Si terminó el juego (victoria o derrota), revelar la ruta exacta del objetivo
-  if (isFinished) {
-    const targetPath = getPathToRoot(targetId, nodeMap);
-    for (const id of targetPath) {
-      visibleNodeIds.add(id);
+  // Incluir siempre el objetivo al construir rutas para detectar los LCAs con la secreta
+  const terminalIds = new Set(guessedSet);
+  if (targetId && nodeMap[targetId]) {
+    terminalIds.add(targetId);
+  }
+
+  const rawChildrenMap = new Map();
+  for (const tid of terminalIds) {
+    const path = getPathToRoot(tid, nodeMap);
+    for (let i = 0; i < path.length; i++) {
+      const id = path[i];
+      if (!rawChildrenMap.has(id)) {
+        rawChildrenMap.set(id, new Set());
+      }
+      if (i + 1 < path.length) {
+        rawChildrenMap.get(id).add(path[i + 1]);
+      }
     }
   }
 
-  // Mapa padre -> hijos visibles
+  const keptNodeIds = new Set(["root"]);
+  for (const gid of guessedSet) {
+    if (nodeMap[gid]) keptNodeIds.add(gid);
+  }
+  if (isFinished && targetId && nodeMap[targetId]) {
+    keptNodeIds.add(targetId);
+  }
+  for (const [id, children] of rawChildrenMap.entries()) {
+    if (children.size >= 2) {
+      keptNodeIds.add(id);
+    }
+  }
+
+  // Mapa padre -> hijos usando el ancestro conservado más cercano
   const childrenMap = {};
-  for (const id of visibleNodeIds) {
+  for (const id of keptNodeIds) {
     childrenMap[id] = [];
   }
 
-  for (const id of visibleNodeIds) {
-    const node = nodeMap[id];
-    if (node.parentId && childrenMap[node.parentId]) {
-      childrenMap[node.parentId].push(id);
+  for (const id of keptNodeIds) {
+    if (id === "root") continue;
+    let current = nodeMap[id]?.parentId || null;
+    while (current && !keptNodeIds.has(current)) {
+      current = nodeMap[current]?.parentId || null;
     }
+    const parentId = current && keptNodeIds.has(current) ? current : "root";
+    childrenMap[parentId].push(id);
   }
 
   // Ordenar hijos: primero ramas internas, luego hojas alfabéticamente
@@ -163,12 +191,13 @@ export function buildDiscoveredTree(guesses, targetId, nodeMap, isFinished) {
     });
   }
 
+  const activeEndId = isFinished ? targetId : bestLcaId;
   const confirmedPathIds = new Set(
-    getPathToRoot(isFinished ? targetId : bestLcaId, nodeMap)
+    getPathToRoot(activeEndId, nodeMap).filter((id) => keptNodeIds.has(id))
   );
   const discardedNodeIds = new Set();
   if (guesses.length > 0 || isFinished) {
-    for (const id of visibleNodeIds) {
+    for (const id of keptNodeIds) {
       if (!confirmedPathIds.has(id)) {
         discardedNodeIds.add(id);
       }
