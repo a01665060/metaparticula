@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MetaPartícula — Adivina la partícula</title>
+  <meta name="description" content="Adivina la partícula secreta en 10 intentos explorando el árbol taxonómico de 65 partículas elementales, compuestas, cuasipartículas e hipotéticas." />
+  <meta name="theme-color" content="#0b0f19" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="MetaPartícula — Adivina la partícula" />
+  <meta property="og:description" content="Descubre la partícula secreta en 10 intentos usando el árbol taxonómico interactivo. Reto diario, práctica y enlaces para retar a tus amigos." />
+  <meta property="og:image" content="./og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="es_ES" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MetaPartícula — Adivina la partícula" />
+  <meta name="twitter:description" content="Adivina la partícula secreta en 10 intentos explorando el árbol taxonómico interactivo." />
+  <meta name="twitter:image" content="./og-card.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">⚛</span>
+        <div>
+          <h1>MetaPartícula</h1>
+          <p class="subtitle">Taxonomía de Partículas y Materia</p>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Modo de juego">
+        <button id="tab-daily" class="tab-btn active" role="tab" aria-selected="true" data-mode="daily">
+          Reto Diario
+        </button>
+        <button id="tab-practice" class="tab-btn" role="tab" aria-selected="false" data-mode="practice">
+          Práctica
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <span id="attempts-pill" class="attempts-pill" title="Intentos realizados">0 / 10</span>
+        <button id="btn-challenge" class="icon-btn" aria-label="Retar a un amigo" title="Retar a un amigo">🔗</button>
+        <button id="btn-stats" class="icon-btn" aria-label="Estadísticas" title="Estadísticas">📊</button>
+        <button id="btn-theme" class="icon-btn" aria-label="Cambiar tema" title="Cambiar a tema claro">☀</button>
+        <button id="btn-help" class="icon-btn" aria-label="Cómo jugar" title="Cómo jugar">?</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-layout" data-mobile-view="controls">
+    <!-- Selector de vista rápido en móvil (< 960px) -->
+    <div id="mobile-view-bar" class="mobile-view-bar" role="tablist" aria-label="Vista móvil">
+      <button id="btn-mobile-controls" class="mobile-view-btn active" type="button" data-view="controls">
+        Jugar
+      </button>
+      <button id="btn-mobile-tree" class="mobile-view-btn" type="button" data-view="tree">
+        Árbol <span id="mobile-tree-badge" class="mobile-tree-badge">1</span>
+      </button>
+    </div>
+
+    <!-- Panel izquierdo (en móvil va arriba) -->
+    <aside class="control-panel">
+      <section class="card search-card">
+        <div id="challenge-banner" class="challenge-banner hidden">
+          <span>🎯 Reto de un amigo</span>
+          <button id="btn-exit-challenge" class="btn-ghost" type="button">Ir al Reto Diario</button>
+        </div>
+
+        <div class="search-header">
+          <label for="particle-input" class="section-label">Propón una partícula</label>
+          <div class="search-actions">
+            <button id="btn-view-result" class="btn-ghost hidden" type="button">Ver resultado</button>
+            <button id="btn-give-up" class="btn-ghost btn-danger-ghost hidden" type="button">Rendirse</button>
+            <button id="btn-new-practice" class="btn-ghost hidden" type="button">Nueva partida</button>
+          </div>
+        </div>
+
+        <form id="guess-form" class="search-form" autocomplete="off">
+          <div class="autocomplete-wrap">
+            <input
+              id="particle-input"
+              type="text"
+              placeholder="Ej. Electrón, Protón, Fotón, Quark Up..."
+              aria-autocomplete="list"
+              aria-controls="autocomplete-list"
+              aria-expanded="false"
+            />
+            <ul id="autocomplete-list" class="autocomplete-list hidden" role="listbox"></ul>
+          </div>
+          <button id="btn-submit" type="submit" class="btn-primary">Probar</button>
+        </form>
+
+        <p id="status-banner" class="status-banner" role="status" aria-live="polite">
+          Empieza eligiendo cualquier partícula para revelar su rama en el árbol.
+        </p>
+        <button id="btn-jump-tree" class="btn-jump-tree hidden" type="button">Ver árbol actualizado →</button>
+        <p id="daily-next-note" class="daily-next-note hidden" aria-live="off"></p>
+      </section>
+
+      <!-- Pistas progresivas -->
+      <section class="card hints-card">
+        <div class="card-title-row">
+          <h2>Pistas de laboratorio</h2>
+          <span id="hint-progress" class="badge-muted">0 / 3 desbloqueadas</span>
+        </div>
+        <div id="hints-container" class="hints-grid"></div>
+      </section>
+
+      <!-- Historial de intentos -->
+      <section class="card history-card">
+        <div class="card-title-row">
+          <h2>Historial de intentos</h2>
+          <span id="closest-branch-badge" class="badge-accent hidden"></span>
+        </div>
+        <ul id="guess-history" class="history-list">
+          <li class="empty-state">Aún no has realizado intentos.</li>
+        </ul>
+      </section>
+    </aside>
+
+    <!-- Panel derecho: Árbol taxonómico interactivo -->
+    <section class="tree-panel card">
+      <div class="tree-header">
+        <div>
+          <h2>Árbol taxonómico descubierto</h2>
+          <p class="tree-legend">
+            Toca un nodo para ver su ficha. Arrastra para moverte y usa el zoom si el árbol crece.
+          </p>
+        </div>
+        <div class="tree-controls-group">
+          <div class="tree-toolbar">
+            <button id="btn-toggle-discarded" class="btn-ghost" type="button" title="Mostrar u ocultar ramas descartadas">
+              Ocultar descartadas
+            </button>
+            <div class="zoom-controls" aria-label="Zoom del árbol">
+              <button id="btn-zoom-out" class="zoom-btn" type="button" aria-label="Alejar" title="Alejar">−</button>
+              <span id="zoom-label" class="zoom-label">100%</span>
+              <button id="btn-zoom-in" class="zoom-btn" type="button" aria-label="Acercar" title="Acercar">+</button>
+              <button id="btn-zoom-fit" class="zoom-btn zoom-fit" type="button" title="Ajustar al ancho">Ajustar</button>
+            </div>
+          </div>
+          <div class="legend-pills">
+            <span class="legend-item"><i class="dot dot-lca"></i> Ruta confirmada</span>
+            <span class="legend-item"><i class="dot dot-target"></i> Objetivo</span>
+            <span class="legend-item"><i class="dot dot-discarded"></i> Descartada</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="tree-viewport" class="tree-viewport">
+        <div id="tree-stage" class="tree-stage">
+          <div id="tree-root" class="tree-canvas"></div>
+        </div>
+      </div>
+
+      <!-- Panel de inspección de nodo -->
+      <div id="node-inspector" class="node-inspector hidden" aria-live="polite">
+        <div class="inspector-head">
+          <div>
+            <span id="inspector-badge" class="badge-muted"></span>
+            <h3 id="inspector-title"></h3>
+          </div>
+          <button id="btn-close-inspector" class="icon-btn-sm" aria-label="Cerrar ficha">✕</button>
+        </div>
+        <p id="inspector-desc" class="inspector-desc"></p>
+        <div id="inspector-meta" class="inspector-meta"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal de resultado (Victoria / Derrota) -->
+  <div id="result-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <div class="modal-card">
+      <button id="btn-close-result" class="modal-close" aria-label="Cerrar">✕</button>
+      <span id="result-kicker" class="badge-accent"></span>
+      <h2 id="result-title"></h2>
+      <p id="result-subtitle" class="modal-subtitle"></p>
+
+      <div id="result-particle-card" class="particle-summary"></div>
+
+      <p id="result-streak-badge" class="result-streak-badge hidden"></p>
+      <p id="daily-countdown" class="daily-countdown hidden"></p>
+
+      <div class="modal-actions">
+        <button id="btn-share" class="btn-primary" type="button">Copiar resultado</button>
+        <button id="btn-challenge-same" class="btn-secondary" type="button">Retar con esta partícula</button>
+        <button id="btn-play-again" class="btn-secondary" type="button">Jugar en Práctica</button>
+      </div>
+      <p id="share-feedback" class="share-feedback hidden">¡Resultado copiado al portapapeles!</p>
+      <div id="share-fallback" class="share-fallback hidden">
+        <label for="share-fallback-text" class="share-fallback-label">No se pudo copiar automáticamente. Copia el texto:</label>
+        <textarea id="share-fallback-text" class="share-fallback-text" rows="2" readonly></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de instrucciones -->
+  <div id="help-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal-card">
+      <button id="btn-close-help" class="modal-close" aria-label="Cerrar">✕</button>
+      <span class="badge-accent">Guía rápida</span>
+      <h2 id="help-title">¿Cómo se juega MetaPartícula?</h2>
+      <ol class="help-steps">
+        <li>Tu objetivo es descubrir la <strong>partícula secreta</strong> en un máximo de <strong>10 intentos</strong>.</li>
+        <li>Cada vez que propones una partícula, el juego dibuja su ruta y resalta el <strong>ancestro común más cercano</strong> que comparte con la respuesta.</li>
+        <li>Usa el árbol para descartar ramas enteras (Elementales, Compuestas, Cuasipartículas o Hipotéticas) y acercarte a la familia exacta.</li>
+        <li>Si fallas varios intentos, se desbloquean automáticamente <strong>pistas de laboratorio</strong> (carga, espín, año y pista textual).</li>
+      </ol>
+      <div class="modal-actions">
+        <button id="btn-start-playing" class="btn-primary" type="button">Entendido, a jugar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de estadísticas del Reto Diario -->
+  <div id="stats-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stats-title">
+    <div class="modal-card">
+      <button id="btn-close-stats" class="modal-close" aria-label="Cerrar">✕</button>
+      <span class="badge-accent">Reto Diario</span>
+      <h2 id="stats-title">Tus estadísticas</h2>
+      <p class="modal-subtitle">Guardadas localmente en este navegador.</p>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span id="stat-played" class="stat-value">0</span>
+          <span class="stat-label">Jugadas</span>
+        </div>
+        <div class="stat-card">
+          <span id="stat-winrate" class="stat-value">0%</span>
+          <span class="stat-label">Victorias</span>
+        </div>
+        <div class="stat-card">
+          <span id="stat-streak" class="stat-value">0</span>
+          <span class="stat-label">Racha actual</span>
+        </div>
+        <div class="stat-card">
+          <span id="stat-max-streak" class="stat-value">0</span>
+          <span class="stat-label">Mejor racha</span>
+        </div>
+      </div>
+
+      <h3 class="dist-title">Distribución de intentos</h3>
+      <div id="stats-distribution" class="stats-distribution"></div>
+    </div>
+  </div>
+
+  <!-- Modal para retar a un amigo -->
+  <div id="challenge-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="challenge-title">
+    <div class="modal-card">
+      <button id="btn-close-challenge" class="modal-close" aria-label="Cerrar">✕</button>
+      <span class="badge-accent">Enlace privado</span>
+      <h2 id="challenge-title">Retar a un amigo</h2>
+      <p class="modal-subtitle">Elige una partícula secreta y comparte el enlace. El nombre no se ve en la URL.</p>
+
+      <div class="challenge-controls">
+        <label for="challenge-particle-select" class="section-label">Partícula del reto</label>
+        <div class="challenge-select-row">
+          <select id="challenge-particle-select" class="challenge-select"></select>
+          <button id="btn-challenge-random" class="btn-secondary" type="button">Al azar</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-copy-challenge" class="btn-primary" type="button">Copiar enlace de reto</button>
+      </div>
+      <p id="challenge-feedback" class="share-feedback hidden">¡Enlace de reto copiado al portapapeles!</p>
+      <div id="challenge-fallback" class="share-fallback hidden">
+        <label for="challenge-fallback-text" class="share-fallback-label">Copia el enlace manualmente:</label>
+        <textarea id="challenge-fallback-text" class="share-fallback-text" rows="2" readonly></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1374 @@
+[
+  {
+    "id": "root",
+    "name": "Partículas y Materia",
+    "parentId": null,
+    "isLeaf": false,
+    "description": "Todos los constituyentes fundamentales, compuestos, excitaciones colectivas y candidatos teóricos de la física."
+  },
+  {
+    "id": "elementales",
+    "name": "Partículas Elementales",
+    "parentId": "root",
+    "isLeaf": false,
+    "description": "Partículas sin subestructura conocida descritas por el Modelo Estándar."
+  },
+  {
+    "id": "fermiones",
+    "name": "Fermiones",
+    "parentId": "elementales",
+    "isLeaf": false,
+    "description": "Partículas de materia con espín semientero que obedecen el principio de exclusión de Pauli."
+  },
+  {
+    "id": "quarks",
+    "name": "Quarks",
+    "parentId": "fermiones",
+    "isLeaf": false,
+    "description": "Fermiones con carga de color que interactúan mediante la fuerza nuclear fuerte y forman hadrones."
+  },
+  {
+    "id": "leptones",
+    "name": "Leptones",
+    "parentId": "fermiones",
+    "isLeaf": false,
+    "description": "Fermiones elementales que no experimentan la interacción nuclear fuerte."
+  },
+  {
+    "id": "leptones_cargados",
+    "name": "Leptones Cargados",
+    "parentId": "leptones",
+    "isLeaf": false,
+    "description": "Leptones con carga eléctrica no nula."
+  },
+  {
+    "id": "neutrinos",
+    "name": "Neutrinos",
+    "parentId": "leptones",
+    "isLeaf": false,
+    "description": "Leptones eléctricamente neutros y de masa diminuta que solo interactúan por fuerza débil y gravedad."
+  },
+  {
+    "id": "bosones",
+    "name": "Bosones",
+    "parentId": "elementales",
+    "isLeaf": false,
+    "description": "Partículas de espín entero que siguen la estadística de Bose-Einstein."
+  },
+  {
+    "id": "bosones_gauge",
+    "name": "Bosones de Gauge",
+    "parentId": "bosones",
+    "isLeaf": false,
+    "description": "Bosones vectoriales (espín 1) mediadores de las fuerzas fundamentales."
+  },
+  {
+    "id": "bosones_escalares",
+    "name": "Bosones Escalares",
+    "parentId": "bosones",
+    "isLeaf": false,
+    "description": "Bosones elementales con espín 0."
+  },
+  {
+    "id": "compuestas",
+    "name": "Partículas Compuestas",
+    "parentId": "root",
+    "isLeaf": false,
+    "description": "Sistemas ligados formados por dos o más partículas elementales."
+  },
+  {
+    "id": "hadrones",
+    "name": "Hadrones",
+    "parentId": "compuestas",
+    "isLeaf": false,
+    "description": "Partículas compuestas de quarks unidos por la interacción fuerte."
+  },
+  {
+    "id": "bariones",
+    "name": "Bariones",
+    "parentId": "hadrones",
+    "isLeaf": false,
+    "description": "Hadrones fermiónicos compuestos por tres quarks (o tres antiquarks)."
+  },
+  {
+    "id": "mesones",
+    "name": "Mesones",
+    "parentId": "hadrones",
+    "isLeaf": false,
+    "description": "Hadrones bosónicos compuestos por un quark y un antiquark."
+  },
+  {
+    "id": "hadrones_exoticos",
+    "name": "Hadrones Exóticos",
+    "parentId": "hadrones",
+    "isLeaf": false,
+    "description": "Estados ligados de quarks fuera de los esquemas tradicionales de tres quarks o un par quark-antiquark."
+  },
+  {
+    "id": "nucleos_exoticos",
+    "name": "Núcleos y Átomos Exóticos",
+    "parentId": "compuestas",
+    "isLeaf": false,
+    "description": "Núcleos ligeros característicos y sistemas atómicos donde alguna partícula estándar ha sido sustituida."
+  },
+  {
+    "id": "cuasiparticulas",
+    "name": "Cuasipartículas",
+    "parentId": "root",
+    "isLeaf": false,
+    "description": "Excitaciones emergentes en sistemas de materia condensada que se comportan como partículas."
+  },
+  {
+    "id": "hipoteticas",
+    "name": "Partículas Hipotéticas",
+    "parentId": "root",
+    "isLeaf": false,
+    "description": "Partículas predichas por extensiones teóricas más allá del Modelo Estándar, aún sin confirmación experimental."
+  },
+  {
+    "id": "quark_up",
+    "name": "Quark Up",
+    "parentId": "quarks",
+    "isLeaf": true,
+    "synonyms": [
+      "quark arriba",
+      "u",
+      "up"
+    ],
+    "meta": {
+      "symbol": "u",
+      "charge": "+2/3",
+      "spin": "1/2",
+      "mass": "~2.2 MeV/c²",
+      "year": 1968,
+      "hint": "Es el más ligero de todos los quarks y forma parte tanto de protones como de neutrones."
+    }
+  },
+  {
+    "id": "quark_down",
+    "name": "Quark Down",
+    "parentId": "quarks",
+    "isLeaf": true,
+    "synonyms": [
+      "quark abajo",
+      "d",
+      "down"
+    ],
+    "meta": {
+      "symbol": "d",
+      "charge": "-1/3",
+      "spin": "1/2",
+      "mass": "~4.7 MeV/c²",
+      "year": 1968,
+      "hint": "Es el segundo quark más ligero; un neutrón contiene dos de estos."
+    }
+  },
+  {
+    "id": "quark_charm",
+    "name": "Quark Charm",
+    "parentId": "quarks",
+    "isLeaf": true,
+    "synonyms": [
+      "quark encanto",
+      "c",
+      "charm"
+    ],
+    "meta": {
+      "symbol": "c",
+      "charge": "+2/3",
+      "spin": "1/2",
+      "mass": "~1.27 GeV/c²",
+      "year": 1974,
+      "hint": "Su descubrimiento en la llamada 'Revolución de Noviembre' confirmó la segunda generación de quarks."
+    }
+  },
+  {
+    "id": "quark_strange",
+    "name": "Quark Strange",
+    "parentId": "quarks",
+    "isLeaf": true,
+    "synonyms": [
+      "quark extraño",
+      "s",
+      "strange"
+    ],
+    "meta": {
+      "symbol": "s",
+      "charge": "-1/3",
+      "spin": "1/2",
+      "mass": "~93 MeV/c²",
+      "year": 1968,
+      "hint": "Da nombre a la propiedad cuántica que explicaba la vida media inusualmente larga de los kaones."
+    }
+  },
+  {
+    "id": "quark_top",
+    "name": "Quark Top",
+    "parentId": "quarks",
+    "isLeaf": true,
+    "synonyms": [
+      "quark cima",
+      "quark verdad",
+      "t",
+      "top"
+    ],
+    "meta": {
+      "symbol": "t",
+      "charge": "+2/3",
+      "spin": "1/2",
+      "mass": "~172.7 GeV/c²",
+      "year": 1995,
+      "hint": "Es la partícula elemental más masiva conocida; decae tan rápido que no alcanza a formar hadrones."
+    }
+  },
+  {
+    "id": "quark_bottom",
+    "name": "Quark Bottom",
+    "parentId": "quarks",
+    "isLeaf": true,
+    "synonyms": [
+      "quark fondo",
+      "quark belleza",
+      "b",
+      "bottom",
+      "beauty"
+    ],
+    "meta": {
+      "symbol": "b",
+      "charge": "-1/3",
+      "spin": "1/2",
+      "mass": "~4.18 GeV/c²",
+      "year": 1977,
+      "hint": "Descubierto en el Fermilab; su estudio es clave para entender la violación de simetría CP."
+    }
+  },
+  {
+    "id": "electron",
+    "name": "Electrón",
+    "parentId": "leptones_cargados",
+    "isLeaf": true,
+    "synonyms": [
+      "e-",
+      "negatrón",
+      "electron"
+    ],
+    "meta": {
+      "symbol": "e⁻",
+      "charge": "-1",
+      "spin": "1/2",
+      "mass": "0.511 MeV/c²",
+      "year": 1897,
+      "hint": "Primera partícula subatómica descubierta, responsable de los enlaces químicos y la corriente eléctrica."
+    }
+  },
+  {
+    "id": "muon",
+    "name": "Muón",
+    "parentId": "leptones_cargados",
+    "isLeaf": true,
+    "synonyms": [
+      "mu-",
+      "μ-",
+      "muon"
+    ],
+    "meta": {
+      "symbol": "μ⁻",
+      "charge": "-1",
+      "spin": "1/2",
+      "mass": "105.7 MeV/c²",
+      "year": 1936,
+      "hint": "Es ~207 veces más pesado que el electrón y llega abundantemente a la Tierra a través de los rayos cósmicos."
+    }
+  },
+  {
+    "id": "tau",
+    "name": "Tau",
+    "parentId": "leptones_cargados",
+    "isLeaf": true,
+    "synonyms": [
+      "tauón",
+      "leptón tau",
+      "τ-",
+      "tauon"
+    ],
+    "meta": {
+      "symbol": "τ⁻",
+      "charge": "-1",
+      "spin": "1/2",
+      "mass": "1.777 GeV/c²",
+      "year": 1975,
+      "hint": "Es el único leptón lo suficientemente masivo como para poder decaer en hadrones."
+    }
+  },
+  {
+    "id": "positron",
+    "name": "Positrón",
+    "parentId": "leptones_cargados",
+    "isLeaf": true,
+    "synonyms": [
+      "antielectrón",
+      "e+",
+      "positron"
+    ],
+    "meta": {
+      "symbol": "e⁺",
+      "charge": "+1",
+      "spin": "1/2",
+      "mass": "0.511 MeV/c²",
+      "year": 1932,
+      "hint": "Primera partícula de antimateria observada; se utiliza cotidianamente en tomografías médicas PET."
+    }
+  },
+  {
+    "id": "neutrino_electronico",
+    "name": "Neutrino Electrónico",
+    "parentId": "neutrinos",
+    "isLeaf": true,
+    "synonyms": [
+      "νe",
+      "ve",
+      "nu_e",
+      "neutrino electronico",
+      "neutrino del electrón"
+    ],
+    "meta": {
+      "symbol": "νₑ",
+      "charge": "0",
+      "spin": "1/2",
+      "mass": "< 0.8 eV/c²",
+      "year": 1956,
+      "hint": "Se produce masivamente en las reacciones de fusión del Sol y en la desintegración beta."
+    }
+  },
+  {
+    "id": "neutrino_muonico",
+    "name": "Neutrino Muónico",
+    "parentId": "neutrinos",
+    "isLeaf": true,
+    "synonyms": [
+      "νμ",
+      "vmu",
+      "nu_mu",
+      "neutrino muonico",
+      "neutrino del muón"
+    ],
+    "meta": {
+      "symbol": "ν_μ",
+      "charge": "0",
+      "spin": "1/2",
+      "mass": "< 0.19 MeV/c²",
+      "year": 1962,
+      "hint": "Demostró que existe más de un 'sabor' de neutrino; suele generarse en el decaimiento de piones."
+    }
+  },
+  {
+    "id": "neutrino_tauonico",
+    "name": "Neutrino Tauónico",
+    "parentId": "neutrinos",
+    "isLeaf": true,
+    "synonyms": [
+      "ντ",
+      "vtau",
+      "nu_tau",
+      "neutrino tauonico",
+      "neutrino del tau"
+    ],
+    "meta": {
+      "symbol": "ν_τ",
+      "charge": "0",
+      "spin": "1/2",
+      "mass": "< 18.2 MeV/c²",
+      "year": 2000,
+      "hint": "Fue el último fermión del Modelo Estándar en ser observado directamente (experimento DONUT)."
+    }
+  },
+  {
+    "id": "foton",
+    "name": "Fotón",
+    "parentId": "bosones_gauge",
+    "isLeaf": true,
+    "synonyms": [
+      "luz",
+      "cuanto de luz",
+      "gamma",
+      "γ",
+      "foton"
+    ],
+    "meta": {
+      "symbol": "γ",
+      "charge": "0",
+      "spin": "1",
+      "mass": "0",
+      "year": 1905,
+      "hint": "Mediador de la fuerza electromagnética; viaja siempre a la velocidad de la luz en el vacío."
+    }
+  },
+  {
+    "id": "gluon",
+    "name": "Gluón",
+    "parentId": "bosones_gauge",
+    "isLeaf": true,
+    "synonyms": [
+      "g",
+      "gluon"
+    ],
+    "meta": {
+      "symbol": "g",
+      "charge": "0",
+      "spin": "1",
+      "mass": "0",
+      "year": 1979,
+      "hint": "Actúa como el 'pegamento' que mantiene unidos a los quarks y porta carga de color propia."
+    }
+  },
+  {
+    "id": "boson_w",
+    "name": "Bosón W",
+    "parentId": "bosones_gauge",
+    "isLeaf": true,
+    "synonyms": [
+      "W+",
+      "W-",
+      "W±",
+      "boson w"
+    ],
+    "meta": {
+      "symbol": "W±",
+      "charge": "±1",
+      "spin": "1",
+      "mass": "80.4 GeV/c²",
+      "year": 1983,
+      "hint": "Mediador cargado de la fuerza nuclear débil; permite que un quark cambie de sabor."
+    }
+  },
+  {
+    "id": "boson_z",
+    "name": "Bosón Z",
+    "parentId": "bosones_gauge",
+    "isLeaf": true,
+    "synonyms": [
+      "Z0",
+      "Z",
+      "boson z"
+    ],
+    "meta": {
+      "symbol": "Z⁰",
+      "charge": "0",
+      "spin": "1",
+      "mass": "91.2 GeV/c²",
+      "year": 1983,
+      "hint": "Mediador neutro de la fuerza débil; es su propia antipartícula y pesa casi tanto como un átomo de circonio."
+    }
+  },
+  {
+    "id": "boson_higgs",
+    "name": "Bosón de Higgs",
+    "parentId": "bosones_escalares",
+    "isLeaf": true,
+    "synonyms": [
+      "H0",
+      "higgs",
+      "partícula de Dios",
+      "boson de higgs"
+    ],
+    "meta": {
+      "symbol": "H⁰",
+      "charge": "0",
+      "spin": "0",
+      "mass": "125.1 GeV/c²",
+      "year": 2012,
+      "hint": "Excitación cuántica del campo que otorga masa a las partículas elementales; hallado en el LHC."
+    }
+  },
+  {
+    "id": "proton",
+    "name": "Protón",
+    "parentId": "bariones",
+    "isLeaf": true,
+    "synonyms": [
+      "p+",
+      "núcleo de hidrógeno",
+      "proton"
+    ],
+    "meta": {
+      "symbol": "p⁺",
+      "charge": "+1",
+      "spin": "1/2",
+      "mass": "938.3 MeV/c²",
+      "year": 1917,
+      "hint": "Formado por dos quarks up y uno down; su número define a qué elemento químico pertenece un átomo."
+    }
+  },
+  {
+    "id": "neutron",
+    "name": "Neutrón",
+    "parentId": "bariones",
+    "isLeaf": true,
+    "synonyms": [
+      "n0",
+      "n",
+      "neutron"
+    ],
+    "meta": {
+      "symbol": "n⁰",
+      "charge": "0",
+      "spin": "1/2",
+      "mass": "939.6 MeV/c²",
+      "year": 1932,
+      "hint": "Estable dentro de muchos núcleos atómicos, pero en libertad decae en unos 15 minutos."
+    }
+  },
+  {
+    "id": "antiproton",
+    "name": "Antiprotón",
+    "parentId": "bariones",
+    "isLeaf": true,
+    "synonyms": [
+      "p-",
+      "antiproton"
+    ],
+    "meta": {
+      "symbol": "p̄",
+      "charge": "-1",
+      "spin": "1/2",
+      "mass": "938.3 MeV/c²",
+      "year": 1955,
+      "hint": "Contraparte de antimateria del protón, compuesta por dos antiquarks up y un antiquark down."
+    }
+  },
+  {
+    "id": "particula_lambda",
+    "name": "Partícula Lambda",
+    "parentId": "bariones",
+    "isLeaf": true,
+    "synonyms": [
+      "barión lambda",
+      "Λ0",
+      "lambda"
+    ],
+    "meta": {
+      "symbol": "Λ⁰",
+      "charge": "0",
+      "spin": "1/2",
+      "mass": "1115.7 MeV/c²",
+      "year": 1950,
+      "hint": "Hiperón neutro formado por un quark up, un quark down y un quark strange (uds)."
+    }
+  },
+  {
+    "id": "particula_omega",
+    "name": "Partícula Omega",
+    "parentId": "bariones",
+    "isLeaf": true,
+    "synonyms": [
+      "barión omega",
+      "Ω-",
+      "omega"
+    ],
+    "meta": {
+      "symbol": "Ω⁻",
+      "charge": "-1",
+      "spin": "3/2",
+      "mass": "1672.5 MeV/c²",
+      "year": 1964,
+      "hint": "Formada por tres quarks strange (sss); su predicción y hallazgo validaron el modelo de quarks de Gell-Mann."
+    }
+  },
+  {
+    "id": "particula_delta",
+    "name": "Barión Delta",
+    "parentId": "bariones",
+    "isLeaf": true,
+    "synonyms": [
+      "partícula delta",
+      "delta",
+      "Δ++",
+      "barion delta"
+    ],
+    "meta": {
+      "symbol": "Δ",
+      "charge": "+2, +1, 0 o -1",
+      "spin": "3/2",
+      "mass": "~1232 MeV/c²",
+      "year": 1952,
+      "hint": "Resonancia bariónica que incluye el estado Δ⁺⁺ (uuu), clave para descubrir la carga de color de los quarks."
+    }
+  },
+  {
+    "id": "particula_sigma",
+    "name": "Barión Sigma",
+    "parentId": "bariones",
+    "isLeaf": true,
+    "synonyms": [
+      "partícula sigma",
+      "sigma",
+      "hiperón sigma",
+      "barion sigma"
+    ],
+    "meta": {
+      "symbol": "Σ",
+      "charge": "±1 o 0",
+      "spin": "1/2",
+      "mass": "~1189–1197 MeV/c²",
+      "year": 1953,
+      "hint": "Hiperón compuesto por un quark strange y dos quarks ligeros (up/down), algo más masivo que la partícula Lambda."
+    }
+  },
+  {
+    "id": "particula_xi",
+    "name": "Barión Xi",
+    "parentId": "bariones",
+    "isLeaf": true,
+    "synonyms": [
+      "partícula xi",
+      "partícula cascada",
+      "xi",
+      "barion xi"
+    ],
+    "meta": {
+      "symbol": "Ξ",
+      "charge": "-1 o 0",
+      "spin": "1/2",
+      "mass": "~1315–1322 MeV/c²",
+      "year": 1952,
+      "hint": "Llamado 'partícula cascada' por contener dos quarks strange y decaer en varios pasos sucesivos."
+    }
+  },
+  {
+    "id": "pion",
+    "name": "Pión",
+    "parentId": "mesones",
+    "isLeaf": true,
+    "synonyms": [
+      "mesón pi",
+      "pi",
+      "π",
+      "π+",
+      "π-",
+      "π0",
+      "pion"
+    ],
+    "meta": {
+      "symbol": "π",
+      "charge": "±1 o 0",
+      "spin": "0",
+      "mass": "~135–139.6 MeV/c²",
+      "year": 1947,
+      "hint": "Es el mesón más ligero y el principal mediador residual que mantiene unidos a protones y neutrones en el núcleo."
+    }
+  },
+  {
+    "id": "kaon",
+    "name": "Kaón",
+    "parentId": "mesones",
+    "isLeaf": true,
+    "synonyms": [
+      "mesón K",
+      "k",
+      "K+",
+      "K-",
+      "K0",
+      "kaon"
+    ],
+    "meta": {
+      "symbol": "K",
+      "charge": "±1 o 0",
+      "spin": "0",
+      "mass": "~494–498 MeV/c²",
+      "year": 1947,
+      "hint": "Mesón que contiene un quark (o antiquark) strange; en él se descubrió la violación de simetría CP."
+    }
+  },
+  {
+    "id": "meson_j_psi",
+    "name": "Mesón J/ψ",
+    "parentId": "mesones",
+    "isLeaf": true,
+    "synonyms": [
+      "j/psi",
+      "jpsi",
+      "partícula J/ψ",
+      "charmonio",
+      "j psi"
+    ],
+    "meta": {
+      "symbol": "J/ψ",
+      "charge": "0",
+      "spin": "1",
+      "mass": "3.097 GeV/c²",
+      "year": 1974,
+      "hint": "Compuesto por un quark charm y un antiquark charm; fue descubierto simultáneamente por dos equipos que le dieron doble nombre."
+    }
+  },
+  {
+    "id": "meson_eta",
+    "name": "Mesón Eta",
+    "parentId": "mesones",
+    "isLeaf": true,
+    "synonyms": [
+      "eta",
+      "η",
+      "meson eta"
+    ],
+    "meta": {
+      "symbol": "η",
+      "charge": "0",
+      "spin": "0",
+      "mass": "547.9 MeV/c²",
+      "year": 1961,
+      "hint": "Mesón neutro formado por una superposición cuántica de pares up, down y strange."
+    }
+  },
+  {
+    "id": "meson_b",
+    "name": "Mesón B",
+    "parentId": "mesones",
+    "isLeaf": true,
+    "synonyms": [
+      "B+",
+      "B-",
+      "B0",
+      "meson b"
+    ],
+    "meta": {
+      "symbol": "B",
+      "charge": "±1 o 0",
+      "spin": "0",
+      "mass": "~5.28 GeV/c²",
+      "year": 1983,
+      "hint": "Contiene un quark (o antiquark) bottom y es el objetivo principal del experimento LHCb en el CERN."
+    }
+  },
+  {
+    "id": "meson_upsilon",
+    "name": "Mesón Upsilon",
+    "parentId": "mesones",
+    "isLeaf": true,
+    "synonyms": [
+      "upsilon",
+      "bottomonio",
+      "meson upsilon"
+    ],
+    "meta": {
+      "symbol": "Υ",
+      "charge": "0",
+      "spin": "1",
+      "mass": "9.460 GeV/c²",
+      "year": 1977,
+      "hint": "Compuesto por un quark bottom y un antiquark bottom; su hallazgo en Fermilab confirmó la existencia del quark bottom."
+    }
+  },
+  {
+    "id": "meson_d",
+    "name": "Mesón D",
+    "parentId": "mesones",
+    "isLeaf": true,
+    "synonyms": [
+      "D+",
+      "D-",
+      "D0",
+      "meson d"
+    ],
+    "meta": {
+      "symbol": "D",
+      "charge": "±1 o 0",
+      "spin": "0",
+      "mass": "~1.865–1.870 GeV/c²",
+      "year": 1976,
+      "hint": "Es el mesón más ligero que contiene un quark charm, fundamental para estudiar oscilaciones y decaimientos débiles."
+    }
+  },
+  {
+    "id": "meson_rho",
+    "name": "Mesón Rho",
+    "parentId": "mesones",
+    "isLeaf": true,
+    "synonyms": [
+      "rho",
+      "meson rho",
+      "ρ0",
+      "ρ+"
+    ],
+    "meta": {
+      "symbol": "ρ",
+      "charge": "±1 o 0",
+      "spin": "1",
+      "mass": "~775 MeV/c²",
+      "year": 1961,
+      "hint": "Mesón vectorial ligero de vida media ultracorta (~10⁻²⁴ s) compuesto por quarks up y down."
+    }
+  },
+  {
+    "id": "tetraquark",
+    "name": "Tetraquark",
+    "parentId": "hadrones_exoticos",
+    "isLeaf": true,
+    "synonyms": [
+      "hadrón de cuatro quarks",
+      "Zc(3900)",
+      "tetraquark"
+    ],
+    "meta": {
+      "symbol": "Z_c",
+      "charge": "±1 o 0",
+      "spin": "0, 1 o 2",
+      "mass": "~3.88–4.43 GeV/c²",
+      "year": 2013,
+      "hint": "Hadrón exótico formado por dos quarks y dos antiquarks; confirmado en experimentos como BESIII, Belle y LHCb."
+    }
+  },
+  {
+    "id": "pentaquark",
+    "name": "Pentaquark",
+    "parentId": "hadrones_exoticos",
+    "isLeaf": true,
+    "synonyms": [
+      "hadrón de cinco quarks",
+      "pentaquark"
+    ],
+    "meta": {
+      "symbol": "P_c",
+      "charge": "+1",
+      "spin": "Semientero",
+      "mass": "~4.31–4.46 GeV/c²",
+      "year": 2015,
+      "hint": "Hadrón exótico formado por cuatro quarks y un antiquark, descubierto por el experimento LHCb del CERN."
+    }
+  },
+  {
+    "id": "particula_alfa",
+    "name": "Partícula Alfa",
+    "parentId": "nucleos_exoticos",
+    "isLeaf": true,
+    "synonyms": [
+      "alfa",
+      "α",
+      "núcleo de helio-4",
+      "rayos alfa"
+    ],
+    "meta": {
+      "symbol": "α",
+      "charge": "+2",
+      "spin": "0",
+      "mass": "3.727 GeV/c²",
+      "year": 1899,
+      "hint": "Núcleo muy estable de dos protones y dos neutrones; Rutherford la usó para descubrir el núcleo atómico."
+    }
+  },
+  {
+    "id": "deuteron",
+    "name": "Deuterón",
+    "parentId": "nucleos_exoticos",
+    "isLeaf": true,
+    "synonyms": [
+      "núcleo de deuterio",
+      "²H+",
+      "deuteron"
+    ],
+    "meta": {
+      "symbol": "²H⁺",
+      "charge": "+1",
+      "spin": "1",
+      "mass": "1.876 GeV/c²",
+      "year": 1931,
+      "hint": "Es el núcleo compuesto más simple que existe: un solo protón ligado a un solo neutrón."
+    }
+  },
+  {
+    "id": "positronio",
+    "name": "Positronio",
+    "parentId": "nucleos_exoticos",
+    "isLeaf": true,
+    "synonyms": [
+      "Ps",
+      "átomo de positronio"
+    ],
+    "meta": {
+      "symbol": "Ps",
+      "charge": "0",
+      "spin": "0 o 1",
+      "mass": "1.022 MeV/c²",
+      "year": 1951,
+      "hint": "Átomo exótico sin núcleo formado por un electrón y un positrón orbitándose antes de aniquilarse."
+    }
+  },
+  {
+    "id": "muonio",
+    "name": "Muonio",
+    "parentId": "nucleos_exoticos",
+    "isLeaf": true,
+    "synonyms": [
+      "Mu",
+      "átomo de muonio"
+    ],
+    "meta": {
+      "symbol": "Mu",
+      "charge": "0",
+      "spin": "0 o 1",
+      "mass": "106.2 MeV/c²",
+      "year": 1960,
+      "hint": "Átomo exótico puramente leptónico formado por un antimuón (μ⁺) y un electrón, similar a un hidrógeno ultraligero."
+    }
+  },
+  {
+    "id": "antihidrogeno",
+    "name": "Antihidrógeno",
+    "parentId": "nucleos_exoticos",
+    "isLeaf": true,
+    "synonyms": [
+      "H̄",
+      "antihidrogeno",
+      "átomo de antimateria"
+    ],
+    "meta": {
+      "symbol": "H̄",
+      "charge": "0",
+      "spin": "0 o 1",
+      "mass": "938.8 MeV/c²",
+      "year": 1995,
+      "hint": "El átomo de antimateria más simple, compuesto por un antiprotón y un positrón."
+    }
+  },
+  {
+    "id": "triton",
+    "name": "Tritón",
+    "parentId": "nucleos_exoticos",
+    "isLeaf": true,
+    "synonyms": [
+      "núcleo de tritio",
+      "3H+",
+      "triton"
+    ],
+    "meta": {
+      "symbol": "³H⁺",
+      "charge": "+1",
+      "spin": "1/2",
+      "mass": "2.809 GeV/c²",
+      "year": 1934,
+      "hint": "Núcleo radiactivo del tritio formado por un protón y dos neutrones; combustible clave en la fusión nuclear."
+    }
+  },
+  {
+    "id": "helion",
+    "name": "Helión",
+    "parentId": "nucleos_exoticos",
+    "isLeaf": true,
+    "synonyms": [
+      "núcleo de helio-3",
+      "3He2+",
+      "helion"
+    ],
+    "meta": {
+      "symbol": "³He²⁺",
+      "charge": "+2",
+      "spin": "1/2",
+      "mass": "2.808 GeV/c²",
+      "year": 1939,
+      "hint": "Núcleo estable del isótopo helio-3 (dos protones y un neutrón), muy valioso en criogenia y estudios de fusión."
+    }
+  },
+  {
+    "id": "pionio",
+    "name": "Pionio",
+    "parentId": "nucleos_exoticos",
+    "isLeaf": true,
+    "synonyms": [
+      "átomo piónico",
+      "atomo pionico",
+      "pionio"
+    ],
+    "meta": {
+      "symbol": "A_2π",
+      "charge": "0",
+      "spin": "0",
+      "mass": "~279 MeV/c²",
+      "year": 1993,
+      "hint": "Átomo exótico inestable formado por un pión positivo y un pión negativo unidos por atracción electromagnética."
+    }
+  },
+  {
+    "id": "fonon",
+    "name": "Fonón",
+    "parentId": "cuasiparticulas",
+    "isLeaf": true,
+    "synonyms": [
+      "cuanto de sonido",
+      "vibración cristalina",
+      "fonon"
+    ],
+    "meta": {
+      "symbol": "ω",
+      "charge": "0",
+      "spin": "Entero",
+      "mass": "Efectiva (0)",
+      "year": 1932,
+      "hint": "Cuanto de energía vibracional en una red cristalina; clave en la conducción térmica y la superconductividad."
+    }
+  },
+  {
+    "id": "exciton",
+    "name": "Excitón",
+    "parentId": "cuasiparticulas",
+    "isLeaf": true,
+    "synonyms": [
+      "par electrón-hueco",
+      "exciton"
+    ],
+    "meta": {
+      "symbol": "X",
+      "charge": "0",
+      "spin": "Entero",
+      "mass": "Efectiva",
+      "year": 1931,
+      "hint": "Estado ligado entre un electrón y un hueco en un semiconductor o aislante, capaz de transportar energía sin carga neta."
+    }
+  },
+  {
+    "id": "plasmon",
+    "name": "Plasmón",
+    "parentId": "cuasiparticulas",
+    "isLeaf": true,
+    "synonyms": [
+      "oscilación de plasma",
+      "plasmon"
+    ],
+    "meta": {
+      "symbol": "ω_p",
+      "charge": "0",
+      "spin": "Entero",
+      "mass": "Efectiva",
+      "year": 1952,
+      "hint": "Cuanto de oscilación colectiva del gas de electrones libres en un metal; explica el brillo metálico y colores en nanopartículas."
+    }
+  },
+  {
+    "id": "magnon",
+    "name": "Magnón",
+    "parentId": "cuasiparticulas",
+    "isLeaf": true,
+    "synonyms": [
+      "onda de espín",
+      "magnon"
+    ],
+    "meta": {
+      "symbol": "M",
+      "charge": "0",
+      "spin": "1",
+      "mass": "Efectiva",
+      "year": 1930,
+      "hint": "Excitación colectiva de los espines electrónicos en un material magnético (cuanto de onda de espín)."
+    }
+  },
+  {
+    "id": "hueco_electron",
+    "name": "Hueco de Electrón",
+    "parentId": "cuasiparticulas",
+    "isLeaf": true,
+    "synonyms": [
+      "hueco",
+      "laguna electrónica",
+      "hole"
+    ],
+    "meta": {
+      "symbol": "h⁺",
+      "charge": "+1",
+      "spin": "1/2",
+      "mass": "Efectiva",
+      "year": 1929,
+      "hint": "Ausencia de un electrón en la banda de valencia de un semiconductor que se comporta como un portador de carga positiva."
+    }
+  },
+  {
+    "id": "polaron",
+    "name": "Polarón",
+    "parentId": "cuasiparticulas",
+    "isLeaf": true,
+    "synonyms": [
+      "polaron"
+    ],
+    "meta": {
+      "symbol": "P",
+      "charge": "±1",
+      "spin": "1/2",
+      "mass": "Efectiva",
+      "year": 1933,
+      "hint": "Un electrón moviéndose a través de un cristal junto con la nube de distorsión (fonones) que arrastra consigo."
+    }
+  },
+  {
+    "id": "par_cooper",
+    "name": "Par de Cooper",
+    "parentId": "cuasiparticulas",
+    "isLeaf": true,
+    "synonyms": [
+      "pares de cooper",
+      "cooper",
+      "superconductividad"
+    ],
+    "meta": {
+      "symbol": "2e⁻",
+      "charge": "-2",
+      "spin": "0",
+      "mass": "Efectiva (~2 m_e)",
+      "year": 1956,
+      "hint": "Pareja ligada de dos electrones mediada por fonones de la red cristalina; es la base microscópica de la superconductividad."
+    }
+  },
+  {
+    "id": "anyon",
+    "name": "Anyón",
+    "parentId": "cuasiparticulas",
+    "isLeaf": true,
+    "synonyms": [
+      "anion cuántico",
+      "anyon"
+    ],
+    "meta": {
+      "symbol": "a_θ",
+      "charge": "Fraccionaria",
+      "spin": "Fraccionario",
+      "mass": "Efectiva",
+      "year": 1977,
+      "hint": "Cuasipartícula que solo existe en dos dimensiones y obedece una estadística cuántica intermedia entre fermiones y bosones."
+    }
+  },
+  {
+    "id": "roton",
+    "name": "Rotón",
+    "parentId": "cuasiparticulas",
+    "isLeaf": true,
+    "synonyms": [
+      "excitación rotónica",
+      "roton"
+    ],
+    "meta": {
+      "symbol": "R",
+      "charge": "0",
+      "spin": "0",
+      "mass": "Efectiva",
+      "year": 1941,
+      "hint": "Excitación elemental del helio-4 superfluido predicha por Lev Landau para explicar su comportamiento cerca del cero absoluto."
+    }
+  },
+  {
+    "id": "polariton",
+    "name": "Polaritón",
+    "parentId": "cuasiparticulas",
+    "isLeaf": true,
+    "synonyms": [
+      "polaritón excitónico",
+      "polariton"
+    ],
+    "meta": {
+      "symbol": "γX",
+      "charge": "0",
+      "spin": "Entero",
+      "mass": "Efectiva (ultraligera)",
+      "year": 1958,
+      "hint": "Cuasipartícula híbrida de luz y materia resultante del acoplamiento fuerte entre un fotón y una excitación como un excitón o fonón."
+    }
+  },
+  {
+    "id": "graviton",
+    "name": "Gravitón",
+    "parentId": "hipoteticas",
+    "isLeaf": true,
+    "synonyms": [
+      "G",
+      "cuanto de gravedad",
+      "graviton"
+    ],
+    "meta": {
+      "symbol": "G",
+      "charge": "0",
+      "spin": "2",
+      "mass": "0",
+      "year": 1934,
+      "hint": "Bosón hipotético de espín 2 que mediaría la interacción gravitatoria en una teoría cuántica de la gravedad."
+    }
+  },
+  {
+    "id": "taquion",
+    "name": "Taquión",
+    "parentId": "hipoteticas",
+    "isLeaf": true,
+    "synonyms": [
+      "taquion",
+      "tachyon"
+    ],
+    "meta": {
+      "symbol": "T",
+      "charge": "0",
+      "spin": "0",
+      "mass": "Imaginaria",
+      "year": 1967,
+      "hint": "Partícula hipotética que siempre viajaría más rápido que la luz y tendría masa en reposo imaginaria."
+    }
+  },
+  {
+    "id": "axion",
+    "name": "Axión",
+    "parentId": "hipoteticas",
+    "isLeaf": true,
+    "synonyms": [
+      "axion",
+      "a"
+    ],
+    "meta": {
+      "symbol": "a",
+      "charge": "0",
+      "spin": "0",
+      "mass": "Ultraligera (~μeV–meV)",
+      "year": 1977,
+      "hint": "Propuesta para resolver el problema CP fuerte y hoy uno de los candidatos favoritos para la materia oscura."
+    }
+  },
+  {
+    "id": "monopolo_magnetico",
+    "name": "Monopolo Magnético",
+    "parentId": "hipoteticas",
+    "isLeaf": true,
+    "synonyms": [
+      "monopolo",
+      "carga magnética"
+    ],
+    "meta": {
+      "symbol": "g_m",
+      "charge": "0 (magnética ≠ 0)",
+      "spin": "0",
+      "mass": "Muy alta (> TeV)",
+      "year": 1931,
+      "hint": "Partícula con un solo polo magnético (norte o sur); Dirac demostró que su existencia explicaría la cuantización de la carga eléctrica."
+    }
+  },
+  {
+    "id": "neutrino_esteril",
+    "name": "Neutrino Estéril",
+    "parentId": "hipoteticas",
+    "isLeaf": true,
+    "synonyms": [
+      "neutrino esteril",
+      "νs",
+      "vs",
+      "nu_s"
+    ],
+    "meta": {
+      "symbol": "ν_s",
+      "charge": "0",
+      "spin": "1/2",
+      "mass": "Desconocida",
+      "year": 1967,
+      "hint": "Un cuarto tipo hipotético de neutrino que no interactuaría ni siquiera mediante la fuerza nuclear débil, solo por gravedad."
+    }
+  },
+  {
+    "id": "neutralino",
+    "name": "Neutralino",
+    "parentId": "hipoteticas",
+    "isLeaf": true,
+    "synonyms": [
+      "χ0",
+      "WIMP supersimétrico"
+    ],
+    "meta": {
+      "symbol": "χ⁰",
+      "charge": "0",
+      "spin": "1/2",
+      "mass": "~GeV–TeV",
+      "year": 1983,
+      "hint": "Supercompañero hipotético predicho por la supersimetría y candidato clásico a materia oscura tipo WIMP."
+    }
+  },
+  {
+    "id": "gravitino",
+    "name": "Gravitino",
+    "parentId": "hipoteticas",
+    "isLeaf": true,
+    "synonyms": [
+      "supercompañero del gravitón",
+      "gravitino"
+    ],
+    "meta": {
+      "symbol": "G̃",
+      "charge": "0",
+      "spin": "3/2",
+      "mass": "Desconocida",
+      "year": 1976,
+      "hint": "Supercompañero fermiónico del gravitón predicho por la supergravedad y candidato teórico a materia oscura."
+    }
+  },
+  {
+    "id": "preon",
+    "name": "Preón",
+    "parentId": "hipoteticas",
+    "isLeaf": true,
+    "synonyms": [
+      "subquark",
+      "preon"
+    ],
+    "meta": {
+      "symbol": "pr",
+      "charge": "Fraccionaria",
+      "spin": "1/2",
+      "mass": "Desconocida",
+      "year": 1974,
+      "hint": "Constituyente hipotético aún más pequeño del que estarían formados tanto los quarks como los leptones."
+    }
+  },
+  {
+    "id": "selectron",
+    "name": "Selectrón",
+    "parentId": "hipoteticas",
+    "isLeaf": true,
+    "synonyms": [
+      "esfermión",
+      "supercompañero del electrón",
+      "selectron"
+    ],
+    "meta": {
+      "symbol": "ẽ",
+      "charge": "-1",
+      "spin": "0",
+      "mass": "> 100 GeV/c²",
+      "year": 1974,
+      "hint": "Supercompañero bosónico de espín 0 del electrón predicho por las teorías de supersimetría (SUSY)."
+    }
+  },
+  {
+    "id": "inflaton",
+    "name": "Inflatón",
+    "parentId": "hipoteticas",
+    "isLeaf": true,
+    "synonyms": [
+      "campo inflatón",
+      "inflaton"
+    ],
+    "meta": {
+      "symbol": "φ",
+      "charge": "0",
+      "spin": "0",
+      "mass": "Desconocida",
+      "year": 1981,
+      "hint": "Partícula escalar hipotética asociada al campo cuántico que impulsó la inflación cósmica en el universo temprano."
+    }
+  },
+  {
+    "id": "glueball",
+    "name": "Bola de Gluones",
+    "parentId": "hipoteticas",
+    "isLeaf": true,
+    "synonyms": [
+      "glueball",
+      "glubola",
+      "esfera de gluones"
+    ],
+    "meta": {
+      "symbol": "G_0",
+      "charge": "0",
+      "spin": "0, 1 o 2",
+      "mass": "~1.5–2.4 GeV/c²",
+      "year": 1972,
+      "hint": "Estado ligado compuesto exclusivamente por gluones sin quarks de valencia, predicho por la cromodinámica cuántica."
+    }
+  }
+]

@@ -1,0 +1,289 @@
+/**
+ * Motor lógico de MetaPartícula (sin dependencias externas)
+ */
+
+export const MAX_ATTEMPTS = 10;
+
+export function buildNodeMap(nodes) {
+  return Object.fromEntries(nodes.map((node) => [node.id, node]));
+}
+
+export function normalizeText(str = "") {
+  return str
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/\u0304/g, "bar")
+    .replace(/([a-z])\u0303/g, (_, ch) => (ch === "n" ? "n" : `${ch}tilde`))
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\u2212/g, "-")
+    .replace(/_/g, "")
+    .trim();
+}
+
+export function getPathToRoot(nodeId, nodeMap) {
+  const path = [];
+  let current = nodeMap[nodeId];
+  while (current) {
+    path.unshift(current.id);
+    current = current.parentId ? nodeMap[current.parentId] : null;
+  }
+  return path;
+}
+
+export function evaluateGuess(guessId, targetId, nodeMap) {
+  const guessPath = getPathToRoot(guessId, nodeMap);
+  const targetPath = getPathToRoot(targetId, nodeMap);
+
+  let lcaId = "root";
+  let sharedDepth = 0;
+
+  const limit = Math.min(guessPath.length, targetPath.length);
+  for (let i = 0; i < limit; i++) {
+    if (guessPath[i] === targetPath[i]) {
+      lcaId = guessPath[i];
+      sharedDepth = i;
+    } else {
+      break;
+    }
+  }
+
+  return {
+    guessId,
+    isCorrect: guessId === targetId,
+    lcaId,
+    lca: nodeMap[lcaId],
+    sharedDepth,
+    guessPath,
+    stepsFromTarget: targetPath.length - 1 - sharedDepth,
+  };
+}
+
+export function getTodayKey(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+export function getDailyTarget(nodes, date = new Date()) {
+  const leaves = nodes.filter((n) => n.isLeaf);
+  const dateStr = getTodayKey(date);
+  let hash = 2166136261;
+  for (let i = 0; i < dateStr.length; i++) {
+    hash ^= dateStr.charCodeAt(i);
+    hash = Math.imul(hash, 16777619) >>> 0;
+  }
+  return leaves[hash % leaves.length];
+}
+
+export function getRandomTarget(nodes, excludeId = null) {
+  const leaves = nodes.filter((n) => n.isLeaf && n.id !== excludeId);
+  return leaves[Math.floor(Math.random() * leaves.length)];
+}
+
+export function searchParticles(query, nodes, guessedIds) {
+  const rawQ = query.trim();
+  const q = normalizeText(query);
+  const leaves = nodes.filter((n) => n.isLeaf && !guessedIds.has(n.id));
+  if (!q) return leaves.slice(0, 8);
+
+  const scored = [];
+  for (const node of leaves) {
+    const normName = normalizeText(node.name);
+    const rawSymbol = (node.meta?.symbol || "").trim();
+    const normSymbol = normalizeText(rawSymbol);
+    const synonyms = (node.synonyms || []).map(normalizeText);
+
+    let score = 0;
+    if (rawSymbol && rawQ === rawSymbol) score = 105;
+    else if (normName === q || normSymbol === q) score = 100;
+    else if (normName.startsWith(q)) score = 80;
+    else if (synonyms.some((s) => s === q)) score = 75;
+    else if (normSymbol && normSymbol.startsWith(q)) score = 70;
+    else if (synonyms.some((s) => s.startsWith(q))) score = 60;
+    else if (normName.includes(q)) score = 45;
+    else if (synonyms.some((s) => s.includes(q))) score = 30;
+
+    if (score > 0) scored.push({ node, score });
+  }
+
+  return scored
+    .sort((a, b) => b.score - a.score || a.node.name.localeCompare(b.node.name, "es"))
+    .slice(0, 8)
+    .map((item) => item.node);
+}
+
+/**
+ * Construye el subárbol descubierto a partir de todos los intentos hechos.
+ * También determina el ancestro común más profundo confirmado hasta ahora.
+ */
+export function buildDiscoveredTree(guesses, targetId, nodeMap, isFinished) {
+  const visibleNodeIds = new Set(["root"]);
+  let bestLcaId = "root";
+  let bestDepth = 0;
+
+  for (const g of guesses) {
+    for (const id of g.guessPath) {
+      visibleNodeIds.add(id);
+    }
+    if (g.sharedDepth >= bestDepth) {
+      bestDepth = g.sharedDepth;
+      bestLcaId = g.lcaId;
+    }
+  }
+
+  // Si terminó el juego (victoria o derrota), revelar la ruta exacta del objetivo
+  if (isFinished) {
+    const targetPath = getPathToRoot(targetId, nodeMap);
+    for (const id of targetPath) {
+      visibleNodeIds.add(id);
+    }
+  }
+
+  // Mapa padre -> hijos visibles
+  const childrenMap = {};
+  for (const id of visibleNodeIds) {
+    childrenMap[id] = [];
+  }
+
+  for (const id of visibleNodeIds) {
+    const node = nodeMap[id];
+    if (node.parentId && childrenMap[node.parentId]) {
+      childrenMap[node.parentId].push(id);
+    }
+  }
+
+  // Ordenar hijos: primero ramas internas, luego hojas alfabéticamente
+  for (const parentId of Object.keys(childrenMap)) {
+    childrenMap[parentId].sort((a, b) => {
+      const nodeA = nodeMap[a];
+      const nodeB = nodeMap[b];
+      if (nodeA.isLeaf !== nodeB.isLeaf) return nodeA.isLeaf ? 1 : -1;
+      return nodeA.name.localeCompare(nodeB.name, "es");
+    });
+  }
+
+  const confirmedPathIds = new Set(
+    getPathToRoot(isFinished ? targetId : bestLcaId, nodeMap)
+  );
+  const discardedNodeIds = new Set();
+  if (guesses.length > 0 || isFinished) {
+    for (const id of visibleNodeIds) {
+      if (!confirmedPathIds.has(id)) {
+        discardedNodeIds.add(id);
+      }
+    }
+  }
+
+  return {
+    rootId: "root",
+    childrenMap,
+    bestLcaId,
+    bestDepth,
+    confirmedPathIds,
+    discardedNodeIds,
+  };
+}
+
+export function generateShareText({ mode, dateKey, guesses, won }) {
+  let header;
+  if (mode === "daily") {
+    header = `⚛ MetaPartícula ${dateKey} — ${won ? guesses.length : "X"}/${MAX_ATTEMPTS}`;
+  } else if (mode === "challenge") {
+    header = `⚛ MetaPartícula (Reto de amigo) — ${won ? guesses.length : "X"}/${MAX_ATTEMPTS}`;
+  } else {
+    header = `⚛ MetaPartícula (Práctica) — ${won ? guesses.length : "X"}/${MAX_ATTEMPTS}`;
+  }
+
+  const blocks = guesses
+    .map((g) => {
+      if (g.isCorrect) return "🟢";
+      if (g.stepsFromTarget <= 1) return "🟡";
+      if (g.stepsFromTarget === 2) return "🔵";
+      return "⚪";
+    })
+    .join("");
+
+  return blocks ? `${header}\n${blocks}` : header;
+}
+
+const CHALLENGE_KEY = "MP26";
+
+export function encodeChallengeId(particleId) {
+  const raw = String(particleId || "");
+  let xored = "";
+  for (let i = 0; i < raw.length; i++) {
+    const code = raw.charCodeAt(i) ^ CHALLENGE_KEY.charCodeAt(i % CHALLENGE_KEY.length);
+    xored += String.fromCharCode(code);
+  }
+  return btoa(xored).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+export function decodeChallengeId(code) {
+  if (!code || typeof code !== "string") return null;
+  try {
+    const padded = code.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((code.length + 3) % 4);
+    const xored = atob(padded);
+    let out = "";
+    for (let i = 0; i < xored.length; i++) {
+      out += String.fromCharCode(
+        xored.charCodeAt(i) ^ CHALLENGE_KEY.charCodeAt(i % CHALLENGE_KEY.length)
+      );
+    }
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+export function getDefaultStats() {
+  const distribution = {};
+  for (let i = 1; i <= MAX_ATTEMPTS; i++) distribution[String(i)] = 0;
+  return {
+    played: 0,
+    wins: 0,
+    currentStreak: 0,
+    maxStreak: 0,
+    lastCompletedDate: null,
+    lastWonDate: null,
+    distribution,
+  };
+}
+
+export function isConsecutiveDate(prevKey, nextKey) {
+  if (!prevKey || !nextKey) return false;
+  const [py, pm, pd] = prevKey.split("-").map(Number);
+  const [ny, nm, nd] = nextKey.split("-").map(Number);
+  if (!py || !pm || !pd || !ny || !nm || !nd) return false;
+  const prevUtc = Date.UTC(py, pm - 1, pd);
+  const nextUtc = Date.UTC(ny, nm - 1, nd);
+  return nextUtc - prevUtc === 86400000;
+}
+
+export function recordDailyResult(stats, { dateKey, won, attempts }) {
+  const base = getDefaultStats();
+  const merged = {
+    ...base,
+    ...(stats || {}),
+    distribution: { ...base.distribution, ...(stats?.distribution || {}) },
+  };
+
+  if (merged.lastCompletedDate === dateKey) return merged;
+
+  merged.played += 1;
+  if (won) {
+    merged.wins += 1;
+    merged.currentStreak =
+      merged.lastWonDate && isConsecutiveDate(merged.lastWonDate, dateKey)
+        ? merged.currentStreak + 1
+        : 1;
+    merged.maxStreak = Math.max(merged.maxStreak, merged.currentStreak);
+    merged.lastWonDate = dateKey;
+    const bucket = String(Math.min(MAX_ATTEMPTS, Math.max(1, attempts)));
+    merged.distribution[bucket] = (merged.distribution[bucket] || 0) + 1;
+  } else {
+    merged.currentStreak = 0;
+  }
+  merged.lastCompletedDate = dateKey;
+  return merged;
+}
