@@ -43,6 +43,7 @@
 
       <div class="header-actions">
         <span id="attempts-pill" class="attempts-pill" title="Intentos realizados">0 / 10</span>
+        <button id="btn-collection" class="icon-btn" aria-label="Colección de partículas" title="Colección (0/65)">📖</button>
         <button id="btn-challenge" class="icon-btn" aria-label="Retar a un amigo" title="Retar a un amigo">🔗</button>
         <button id="btn-stats" class="icon-btn" aria-label="Estadísticas" title="Estadísticas">📊</button>
         <button id="btn-theme" class="icon-btn" aria-label="Cambiar tema" title="Cambiar a tema claro">☀</button>
@@ -84,7 +85,7 @@
             <input
               id="particle-input"
               type="text"
-              placeholder="Ej. Electrón, Protón, Fotón, Quark Up..."
+              placeholder="Ej. Electrón, Protón, Fotón... (pulsa /)"
               aria-autocomplete="list"
               aria-controls="autocomplete-list"
               aria-expanded="false"
@@ -133,6 +134,9 @@
         </div>
         <div class="tree-controls-group">
           <div class="tree-toolbar">
+            <button id="btn-toggle-full-path" class="btn-ghost hidden" type="button" title="Mostrar u ocultar la ruta taxonómica completa hasta el objetivo">
+              Vista compacta
+            </button>
             <button id="btn-toggle-discarded" class="btn-ghost" type="button" title="Mostrar u ocultar ramas descartadas">
               Ocultar descartadas
             </button>
@@ -151,6 +155,8 @@
         </div>
       </div>
 
+      <div id="tree-tooltip" class="tree-tooltip hidden" role="tooltip"></div>
+
       <!-- Panel de inspección de nodo -->
       <div id="node-inspector" class="node-inspector hidden" aria-live="polite">
         <div class="inspector-head">
@@ -160,6 +166,7 @@
           </div>
           <button id="btn-close-inspector" class="icon-btn-sm" aria-label="Cerrar ficha">✕</button>
         </div>
+        <div id="inspector-visual" class="inspector-visual"></div>
         <p id="inspector-desc" class="inspector-desc"></p>
         <div id="inspector-meta" class="inspector-meta"></div>
       </div>
@@ -181,7 +188,7 @@
 
       <div class="modal-actions">
         <button id="btn-share" class="btn-primary" type="button">Copiar resultado</button>
-        <button id="btn-challenge-same" class="btn-secondary" type="button">Retar con esta partícula</button>
+        <button id="btn-challenge-same" class="btn-secondary" type="button">Resultado + reto</button>
         <button id="btn-play-again" class="btn-secondary" type="button">Jugar en Práctica</button>
       </div>
       <p id="share-feedback" class="share-feedback hidden">¡Resultado copiado al portapapeles!</p>
@@ -251,7 +258,11 @@
       <p class="modal-subtitle">Elige una partícula secreta y comparte el enlace. El nombre no se ve en la URL.</p>
 
       <div class="challenge-controls">
-        <label for="challenge-particle-select" class="section-label">Partícula del reto</label>
+        <label for="challenge-search" class="section-label">Partícula del reto</label>
+        <div class="challenge-filter-row">
+          <input id="challenge-search" type="text" class="challenge-search" placeholder="Filtrar por nombre o símbolo..." autocomplete="off" />
+          <span id="challenge-match-count" class="badge-muted">65</span>
+        </div>
         <div class="challenge-select-row">
           <select id="challenge-particle-select" class="challenge-select"></select>
           <button id="btn-challenge-random" class="btn-secondary" type="button">Al azar</button>
@@ -266,6 +277,23 @@
         <label for="challenge-fallback-text" class="share-fallback-label">Copia el enlace manualmente:</label>
         <textarea id="challenge-fallback-text" class="share-fallback-text" rows="2" readonly></textarea>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal de colección / enciclopedia -->
+  <div id="collection-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="collection-title">
+    <div class="modal-card modal-card-wide">
+      <button id="btn-close-collection" class="modal-close" aria-label="Cerrar">✕</button>
+      <span class="badge-accent">Enciclopedia</span>
+      <h2 id="collection-title">Colección de partículas</h2>
+      <p id="collection-progress-text" class="modal-subtitle">0 / 65 descubiertas</p>
+
+      <div class="collection-progress-bar" aria-hidden="true">
+        <div id="collection-progress-fill" class="collection-progress-fill"></div>
+      </div>
+
+      <div id="collection-detail" class="collection-detail hidden"></div>
+      <div id="collection-groups" class="collection-groups"></div>
     </div>
   </div>
 

@@ -1,6 +1,7 @@
 import {
   MAX_ATTEMPTS,
   buildNodeMap,
+  normalizeText,
   evaluateGuess,
   getDailyTarget,
   getRandomTarget,
@@ -8,16 +9,20 @@ import {
   getPathToRoot,
   searchParticles,
   buildDiscoveredTree,
+  countDescendantLeaves,
   generateShareText,
+  generateChallengeShareText,
   encodeChallengeId,
   decodeChallengeId,
   getDefaultStats,
   recordDailyResult,
 } from "./gameLogic.js";
+import { renderParticleIllustration } from "./particleVisuals.js";
 
 const STORAGE_KEY_PREFIX = "metaparticula_daily_";
 const THEME_STORAGE_KEY = "metaparticula_theme";
 const STATS_STORAGE_KEY = "metaparticula_daily_stats";
+const COLLECTION_STORAGE_KEY = "metaparticula_collection";
 const SVG_NS = "http://www.w3.org/2000/svg";
 const MYSTERY_NODE_ID = "__mystery__";
 
@@ -37,11 +42,16 @@ const state = {
   challengeFeedbackTimer: null,
   countdownInterval: null,
   hideDiscarded: false,
+  expandTargetPath: true,
+  lastGuessedId: null,
+  lastImprovedLcaId: null,
+  prevBestDepth: 0,
   treeZoom: 1,
   lastTreeData: null,
   lastCanvasSize: { width: 0, height: 0 },
   mobileView: "controls",
   stats: getDefaultStats(),
+  collection: new Set(),
   resizeTimer: null,
 };
 
@@ -50,6 +60,7 @@ const dom = {
   tabDaily: document.getElementById("tab-daily"),
   tabPractice: document.getElementById("tab-practice"),
   attemptsPill: document.getElementById("attempts-pill"),
+  btnCollection: document.getElementById("btn-collection"),
   btnChallenge: document.getElementById("btn-challenge"),
   btnStats: document.getElementById("btn-stats"),
   btnTheme: document.getElementById("btn-theme"),
@@ -75,13 +86,16 @@ const dom = {
   hintsContainer: document.getElementById("hints-container"),
   closestBranchBadge: document.getElementById("closest-branch-badge"),
   guessHistory: document.getElementById("guess-history"),
+  btnToggleFullPath: document.getElementById("btn-toggle-full-path"),
   btnToggleDiscarded: document.getElementById("btn-toggle-discarded"),
   treeViewport: document.getElementById("tree-viewport"),
   treeStage: document.getElementById("tree-stage"),
   treeRoot: document.getElementById("tree-root"),
+  treeTooltip: document.getElementById("tree-tooltip"),
   inspector: document.getElementById("node-inspector"),
   inspectorBadge: document.getElementById("inspector-badge"),
   inspectorTitle: document.getElementById("inspector-title"),
+  inspectorVisual: document.getElementById("inspector-visual"),
   inspectorDesc: document.getElementById("inspector-desc"),
   inspectorMeta: document.getElementById("inspector-meta"),
   btnCloseInspector: document.getElementById("btn-close-inspector"),
@@ -108,12 +122,20 @@ const dom = {
   statsDistribution: document.getElementById("stats-distribution"),
   challengeModal: document.getElementById("challenge-modal"),
   btnCloseChallenge: document.getElementById("btn-close-challenge"),
+  challengeSearch: document.getElementById("challenge-search"),
+  challengeMatchCount: document.getElementById("challenge-match-count"),
   challengeParticleSelect: document.getElementById("challenge-particle-select"),
   btnChallengeRandom: document.getElementById("btn-challenge-random"),
   btnCopyChallenge: document.getElementById("btn-copy-challenge"),
   challengeFeedback: document.getElementById("challenge-feedback"),
   challengeFallback: document.getElementById("challenge-fallback"),
   challengeFallbackText: document.getElementById("challenge-fallback-text"),
+  collectionModal: document.getElementById("collection-modal"),
+  btnCloseCollection: document.getElementById("btn-close-collection"),
+  collectionProgressText: document.getElementById("collection-progress-text"),
+  collectionProgressFill: document.getElementById("collection-progress-fill"),
+  collectionDetail: document.getElementById("collection-detail"),
+  collectionGroups: document.getElementById("collection-groups"),
   helpModal: document.getElementById("help-modal"),
   btnCloseHelp: document.getElementById("btn-close-help"),
   btnStartPlaying: document.getElementById("btn-start-playing"),
@@ -275,9 +297,153 @@ function openStatsModal() {
   dom.statsModal.classList.remove("hidden");
 }
 
-function populateChallengeSelect() {
+function isAnyModalOpen() {
+  return [
+    dom.helpModal,
+    dom.resultModal,
+    dom.statsModal,
+    dom.challengeModal,
+    dom.collectionModal,
+  ].some((m) => !m.classList.contains("hidden"));
+}
+
+function focusSearchIfDesktop() {
+  if (window.innerWidth >= 960 && !state.finished && !isAnyModalOpen()) {
+    dom.input.focus();
+  }
+}
+
+function loadCollection() {
+  try {
+    const raw = localStorage.getItem(COLLECTION_STORAGE_KEY);
+    if (!raw) return new Set();
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? new Set(arr) : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
+function saveCollection() {
+  localStorage.setItem(COLLECTION_STORAGE_KEY, JSON.stringify([...state.collection]));
+}
+
+function updateCollectionButtonTitle() {
+  const total = state.nodes.filter((n) => n.isLeaf).length || 65;
+  dom.btnCollection.title = `Colección (${state.collection.size}/${total})`;
+}
+
+function unlockParticle(particleId) {
+  if (!particleId || !state.nodeMap[particleId]?.isLeaf) return;
+  if (state.collection.has(particleId)) return;
+  state.collection.add(particleId);
+  saveCollection();
+  updateCollectionButtonTitle();
+}
+
+function renderCollectionDetail(node) {
+  const pathNames = getPathToRoot(node.id, state.nodeMap)
+    .map((id) => state.nodeMap[id].name)
+    .join(" → ");
+  const m = node.meta;
+  dom.collectionDetail.innerHTML = `
+    <div class="collection-detail-head">
+      <div>
+        <span class="badge-muted">${escapeHtml(pathNames)}</span>
+        <h3>${escapeHtml(node.name)} <span class="node-symbol">${formatSymbolHtml(m.symbol)}</span></h3>
+      </div>
+      <button id="btn-close-col-detail" class="icon-btn-sm" type="button" aria-label="Cerrar detalle">✕</button>
+    </div>
+    <div class="inspector-visual">${renderParticleIllustration(node)}</div>
+    <p class="inspector-desc">${escapeHtml(m.hint)}</p>
+    <div class="inspector-meta">
+      <span class="meta-chip">Carga: <strong>${escapeHtml(m.charge)}</strong></span>
+      <span class="meta-chip">Espín: <strong>${escapeHtml(m.spin)}</strong></span>
+      <span class="meta-chip">Masa: <strong>${escapeHtml(m.mass)}</strong></span>
+      <span class="meta-chip">Año: <strong>${escapeHtml(m.year)}</strong></span>
+      <span class="meta-chip">Composición: <strong>${escapeHtml(m.composition)}</strong></span>
+      <span class="meta-chip">Interacciones: <strong>${escapeHtml(m.interactions)}</strong></span>
+      <span class="meta-chip">Estabilidad: <strong>${escapeHtml(m.stability)}</strong></span>
+    </div>
+  `;
+  dom.collectionDetail.querySelector("#btn-close-col-detail")?.addEventListener("click", () => {
+    dom.collectionDetail.classList.add("hidden");
+    dom.collectionGroups.querySelectorAll(".collection-item.selected").forEach((el) => {
+      el.classList.remove("selected");
+    });
+  });
+  dom.collectionDetail.classList.remove("hidden");
+  dom.collectionDetail.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function openCollectionModal() {
+  const allLeaves = state.nodes.filter((n) => n.isLeaf);
+  const total = allLeaves.length;
+  const unlocked = allLeaves.filter((n) => state.collection.has(n.id)).length;
+  const pct = total > 0 ? Math.round((unlocked / total) * 100) : 0;
+
+  dom.collectionProgressText.textContent = `${unlocked} / ${total} descubiertas (${pct}%)`;
+  dom.collectionProgressFill.style.width = `${pct}%`;
+  dom.collectionDetail.classList.add("hidden");
+  dom.collectionGroups.innerHTML = "";
+
+  const topBranches = ["elementales", "compuestas", "cuasiparticulas", "hipoteticas"];
+  for (const branchId of topBranches) {
+    const branchNode = state.nodeMap[branchId];
+    if (!branchNode) continue;
+    const branchLeaves = allLeaves
+      .filter((n) => getPathToRoot(n.id, state.nodeMap).includes(branchId))
+      .sort((a, b) => a.name.localeCompare(b.name, "es"));
+    const branchUnlocked = branchLeaves.filter((n) => state.collection.has(n.id)).length;
+
+    const section = document.createElement("section");
+    const title = document.createElement("h3");
+    title.className = "collection-group-title";
+    title.innerHTML = `<span>${escapeHtml(branchNode.name)}</span><span class="badge-muted">${branchUnlocked} / ${branchLeaves.length}</span>`;
+    section.appendChild(title);
+
+    const grid = document.createElement("div");
+    grid.className = "collection-grid";
+
+    for (const leaf of branchLeaves) {
+      const isUnlocked = state.collection.has(leaf.id);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `collection-item${isUnlocked ? "" : " locked"}`;
+      if (isUnlocked) {
+        btn.innerHTML = `<span>${escapeHtml(leaf.name)}</span><span class="node-symbol">${formatSymbolHtml(leaf.meta.symbol)}</span>`;
+        btn.addEventListener("click", () => {
+          dom.collectionGroups.querySelectorAll(".collection-item.selected").forEach((el) => {
+            el.classList.remove("selected");
+          });
+          btn.classList.add("selected");
+          renderCollectionDetail(leaf);
+        });
+      } else {
+        btn.disabled = true;
+        btn.textContent = "???";
+      }
+      grid.appendChild(btn);
+    }
+
+    section.appendChild(grid);
+    dom.collectionGroups.appendChild(section);
+  }
+
+  dom.collectionModal.classList.remove("hidden");
+}
+
+function populateChallengeSelect(filterQuery = "") {
+  const q = normalizeText(filterQuery);
   const leaves = state.nodes
     .filter((n) => n.isLeaf)
+    .filter((n) => {
+      if (!q) return true;
+      const inName = normalizeText(n.name).includes(q);
+      const inSym = normalizeText(n.meta?.symbol || "").includes(q);
+      const inSyn = (n.synonyms || []).some((s) => normalizeText(s).includes(q));
+      return inName || inSym || inSyn;
+    })
     .sort((a, b) => a.name.localeCompare(b.name, "es"));
 
   dom.challengeParticleSelect.innerHTML = "";
@@ -287,6 +453,8 @@ function populateChallengeSelect() {
     opt.textContent = node.meta?.symbol ? `${node.name} (${node.meta.symbol})` : node.name;
     dom.challengeParticleSelect.appendChild(opt);
   }
+  dom.challengeMatchCount.textContent = String(leaves.length);
+  dom.btnCopyChallenge.disabled = leaves.length === 0;
 }
 
 function buildChallengeUrl(particleId) {
@@ -306,6 +474,8 @@ function clearChallengeParamFromUrl() {
 }
 
 function openChallengeModal(preferredId = null) {
+  dom.challengeSearch.value = "";
+  populateChallengeSelect("");
   if (preferredId && state.nodeMap[preferredId]?.isLeaf) {
     dom.challengeParticleSelect.value = preferredId;
   } else if (state.finished && state.target?.id) {
@@ -314,6 +484,7 @@ function openChallengeModal(preferredId = null) {
   dom.challengeFeedback.classList.add("hidden");
   dom.challengeFallback.classList.add("hidden");
   dom.challengeModal.classList.remove("hidden");
+  setTimeout(() => dom.challengeSearch.focus(), 40);
 }
 
 function selectRandomChallengeParticle() {
@@ -322,8 +493,7 @@ function selectRandomChallengeParticle() {
   dom.challengeParticleSelect.selectedIndex = Math.floor(Math.random() * options.length);
 }
 
-async function copyChallengeUrl(particleId, feedbackEl, fallbackWrap, fallbackText) {
-  const url = buildChallengeUrl(particleId);
+async function copyTextWithFeedback(text, successMsg, feedbackEl, fallbackWrap, fallbackText) {
   if (state.challengeFeedbackTimer) {
     clearTimeout(state.challengeFeedbackTimer);
     state.challengeFeedbackTimer = null;
@@ -333,20 +503,47 @@ async function copyChallengeUrl(particleId, feedbackEl, fallbackWrap, fallbackTe
     if (!navigator.clipboard?.writeText) {
       throw new Error("Clipboard API unavailable");
     }
-    await navigator.clipboard.writeText(url);
+    await navigator.clipboard.writeText(text);
     fallbackWrap.classList.add("hidden");
-    feedbackEl.textContent = "¡Enlace de reto copiado al portapapeles!";
+    feedbackEl.textContent = successMsg;
     feedbackEl.classList.remove("hidden");
     state.challengeFeedbackTimer = setTimeout(() => {
       feedbackEl.classList.add("hidden");
     }, 3000);
   } catch {
     feedbackEl.classList.add("hidden");
-    fallbackText.value = url;
+    fallbackText.value = text;
     fallbackWrap.classList.remove("hidden");
     fallbackText.focus();
     fallbackText.select();
   }
+}
+
+function copyChallengeUrl(particleId, feedbackEl, fallbackWrap, fallbackText) {
+  const url = buildChallengeUrl(particleId);
+  return copyTextWithFeedback(
+    url,
+    "¡Enlace de reto copiado al portapapeles!",
+    feedbackEl,
+    fallbackWrap,
+    fallbackText
+  );
+}
+
+function copyCombinedResultAndChallenge() {
+  const url = buildChallengeUrl(state.target.id);
+  const text = generateChallengeShareText({
+    guesses: state.guesses,
+    won: state.won,
+    challengeUrl: url,
+  });
+  return copyTextWithFeedback(
+    text,
+    "¡Resultado y enlace de reto copiados!",
+    dom.shareFeedback,
+    dom.shareFallback,
+    dom.shareFallbackText
+  );
 }
 
 function startChallengeRound(targetId) {
@@ -363,6 +560,10 @@ function startChallengeRound(targetId) {
   state.won = false;
   state.finished = false;
   state.gaveUp = false;
+  state.expandTargetPath = true;
+  state.lastGuessedId = null;
+  state.lastImprovedLcaId = null;
+  state.prevBestDepth = 0;
   resetGiveUpConfirm();
   dom.input.value = "";
   dom.inspector.classList.add("hidden");
@@ -375,6 +576,7 @@ function startChallengeRound(targetId) {
   dom.btnNewPractice.classList.add("hidden");
   dom.challengeBanner.classList.remove("hidden");
   renderAll();
+  focusSearchIfDesktop();
 }
 
 function setMobileView(view) {
@@ -391,12 +593,14 @@ function setMobileView(view) {
 async function init() {
   initTheme();
   state.stats = loadStats();
+  state.collection = loadCollection();
   try {
     const res = await fetch("./particles.json");
     if (!res.ok) throw new Error("No se pudo cargar particles.json");
     state.nodes = await res.json();
     state.nodeMap = buildNodeMap(state.nodes);
 
+    updateCollectionButtonTitle();
     populateChallengeSelect();
     bindEvents();
 
@@ -421,6 +625,7 @@ async function init() {
 }
 
 function bindEvents() {
+  dom.btnCollection.addEventListener("click", openCollectionModal);
   dom.btnChallenge.addEventListener("click", () => openChallengeModal());
   dom.btnStats.addEventListener("click", openStatsModal);
   dom.btnTheme.addEventListener("click", toggleTheme);
@@ -434,6 +639,11 @@ function bindEvents() {
   dom.btnMobileControls.addEventListener("click", () => setMobileView("controls"));
   dom.btnMobileTree.addEventListener("click", () => setMobileView("tree"));
   dom.btnJumpTree.addEventListener("click", () => setMobileView("tree"));
+
+  dom.btnToggleFullPath.addEventListener("click", () => {
+    state.expandTargetPath = !state.expandTargetPath;
+    renderAll();
+  });
 
   dom.btnToggleDiscarded.addEventListener("click", () => {
     state.hideDiscarded = !state.hideDiscarded;
@@ -473,9 +683,12 @@ function bindEvents() {
   dom.btnStartPlaying.addEventListener("click", () => dom.helpModal.classList.add("hidden"));
 
   dom.btnCloseStats.addEventListener("click", () => dom.statsModal.classList.add("hidden"));
+  dom.btnCloseCollection.addEventListener("click", () => dom.collectionModal.classList.add("hidden"));
   dom.btnCloseChallenge.addEventListener("click", () => dom.challengeModal.classList.add("hidden"));
+  dom.challengeSearch.addEventListener("input", () => populateChallengeSelect(dom.challengeSearch.value));
   dom.btnChallengeRandom.addEventListener("click", selectRandomChallengeParticle);
   dom.btnCopyChallenge.addEventListener("click", () => {
+    if (!dom.challengeParticleSelect.value) return;
     copyChallengeUrl(
       dom.challengeParticleSelect.value,
       dom.challengeFeedback,
@@ -485,14 +698,7 @@ function bindEvents() {
   });
 
   dom.btnCloseResult.addEventListener("click", () => dom.resultModal.classList.add("hidden"));
-  dom.btnChallengeSame.addEventListener("click", () => {
-    copyChallengeUrl(
-      state.target.id,
-      dom.shareFeedback,
-      dom.shareFallback,
-      dom.shareFallbackText
-    );
-  });
+  dom.btnChallengeSame.addEventListener("click", copyCombinedResultAndChallenge);
   dom.btnPlayAgain.addEventListener("click", () => {
     dom.resultModal.classList.add("hidden");
     startMode("practice", true);
@@ -500,16 +706,37 @@ function bindEvents() {
 
   dom.btnShare.addEventListener("click", handleShare);
 
-  for (const modal of [dom.helpModal, dom.resultModal, dom.statsModal, dom.challengeModal]) {
+  for (const modal of [
+    dom.helpModal,
+    dom.resultModal,
+    dom.statsModal,
+    dom.challengeModal,
+    dom.collectionModal,
+  ]) {
     modal.addEventListener("click", (e) => {
       if (e.target === modal) modal.classList.add("hidden");
     });
   }
 
   document.addEventListener("keydown", (e) => {
+    if (e.key === "/") {
+      const tag = document.activeElement?.tagName || "";
+      if (
+        !["INPUT", "TEXTAREA", "SELECT"].includes(tag) &&
+        !state.finished &&
+        !isAnyModalOpen()
+      ) {
+        e.preventDefault();
+        dom.input.focus();
+      }
+      return;
+    }
+
     if (e.key !== "Escape") return;
     if (!dom.helpModal.classList.contains("hidden")) {
       dom.helpModal.classList.add("hidden");
+    } else if (!dom.collectionModal.classList.contains("hidden")) {
+      dom.collectionModal.classList.add("hidden");
     } else if (!dom.statsModal.classList.contains("hidden")) {
       dom.statsModal.classList.add("hidden");
     } else if (!dom.challengeModal.classList.contains("hidden")) {
@@ -551,6 +778,10 @@ function loadDailyRound() {
   state.won = false;
   state.finished = false;
   state.gaveUp = false;
+  state.expandTargetPath = true;
+  state.lastGuessedId = null;
+  state.lastImprovedLcaId = null;
+  state.prevBestDepth = 0;
   resetGiveUpConfirm();
   dom.input.value = "";
   closeAutocomplete();
@@ -568,11 +799,13 @@ function loadDailyRound() {
             seen.add(gid);
             const evalRes = evaluateGuess(gid, state.target.id, state.nodeMap);
             state.guesses.push(evalRes);
+            state.prevBestDepth = Math.max(state.prevBestDepth, evalRes.sharedDepth);
           }
         }
         const last = state.guesses[state.guesses.length - 1];
         state.won = Boolean(last?.isCorrect);
         state.finished = state.won || state.guesses.length >= MAX_ATTEMPTS;
+        if (state.won) unlockParticle(state.target.id);
         syncDailyStatsIfFinished();
       }
     } catch {
@@ -581,6 +814,7 @@ function loadDailyRound() {
   }
 
   renderAll();
+  focusSearchIfDesktop();
 }
 
 function saveDailyProgress() {
@@ -600,10 +834,15 @@ function startPracticeRound() {
   state.won = false;
   state.finished = false;
   state.gaveUp = false;
+  state.expandTargetPath = true;
+  state.lastGuessedId = null;
+  state.lastImprovedLcaId = null;
+  state.prevBestDepth = 0;
   resetGiveUpConfirm();
   dom.input.value = "";
   dom.inspector.classList.add("hidden");
   renderAll();
+  focusSearchIfDesktop();
 }
 
 function getGuessedIdSet() {
@@ -695,12 +934,17 @@ function submitGuess(particleId) {
   resetGiveUpConfirm();
   state.gaveUp = false;
 
+  const prevDepth = state.prevBestDepth;
   const result = evaluateGuess(particleId, state.target.id, state.nodeMap);
   state.guesses.push(result);
+  state.lastGuessedId = particleId;
+  state.lastImprovedLcaId = result.sharedDepth > prevDepth ? result.lcaId : null;
+  state.prevBestDepth = Math.max(prevDepth, result.sharedDepth);
 
   if (result.isCorrect) {
     state.won = true;
     state.finished = true;
+    unlockParticle(state.target.id);
   } else if (state.guesses.length >= MAX_ATTEMPTS) {
     state.finished = true;
   }
@@ -709,10 +953,12 @@ function submitGuess(particleId) {
   syncDailyStatsIfFinished();
   dom.input.value = "";
   closeAutocomplete();
-  renderAll();
+  renderAll({ animate: true });
 
   if (state.finished) {
-    setTimeout(openResultModal, 320);
+    setTimeout(openResultModal, 380);
+  } else {
+    focusSearchIfDesktop();
   }
 }
 
@@ -721,7 +967,7 @@ function setStatus(message, variant = "") {
   dom.statusBanner.className = `status-banner${variant ? " " + variant : ""}`;
 }
 
-function renderAll() {
+function renderAll({ animate = false } = {}) {
   dom.attemptsPill.textContent = `${state.guesses.length} / ${MAX_ATTEMPTS}`;
   dom.input.disabled = state.finished;
   dom.btnSubmit.disabled = state.finished;
@@ -752,10 +998,12 @@ function renderAll() {
   }
 
   updateDailyCountdown();
-  const treeData = buildDiscoveredTree(state.guesses, state.target.id, state.nodeMap, state.finished);
+  const treeData = buildDiscoveredTree(state.guesses, state.target.id, state.nodeMap, state.finished, {
+    expandTargetPath: state.expandTargetPath,
+  });
   renderHints();
   renderHistory(treeData);
-  renderTree(treeData);
+  renderTree(treeData, { animate });
 }
 
 function renderHints() {
@@ -857,12 +1105,56 @@ function applyTreeZoom() {
   dom.treeStage.style.height = `${Math.ceil(height * zoom)}px`;
 }
 
-function renderTree(treeData) {
-  state.lastTreeData = treeData;
-  const { rootId, childrenMap, bestLcaId, confirmedPathIds, discardedNodeIds } = treeData;
+function showNodeTooltip(node, anchorEl) {
+  if (!node || window.innerWidth < 960) return;
+  if (node.isLeaf && node.meta) {
+    dom.treeTooltip.innerHTML = `
+      <strong>${escapeHtml(node.name)} <span class="node-symbol">${formatSymbolHtml(node.meta.symbol)}</span></strong>
+      <div class="tip-meta">
+        <span>Q: ${escapeHtml(node.meta.charge)}</span>
+        <span>S: ${escapeHtml(node.meta.spin)}</span>
+        <span>${escapeHtml(node.meta.mass)}</span>
+      </div>
+    `;
+  } else {
+    const leafCount = countDescendantLeaves(node.id, state.nodes);
+    dom.treeTooltip.innerHTML = `
+      <strong>${escapeHtml(node.name)}</strong>
+      <div>${leafCount} ${leafCount === 1 ? "partícula" : "partículas"} en esta rama</div>
+    `;
+  }
 
+  dom.treeTooltip.classList.remove("hidden");
+  const panelRect = anchorEl.closest(".tree-panel")?.getBoundingClientRect();
+  const rect = anchorEl.getBoundingClientRect();
+  if (!panelRect) return;
+
+  const tipW = dom.treeTooltip.offsetWidth || 200;
+  const tipH = dom.treeTooltip.offsetHeight || 56;
+  let left = rect.left - panelRect.left + rect.width / 2 - tipW / 2;
+  let top = rect.top - panelRect.top - tipH - 8;
+  left = Math.max(8, Math.min(panelRect.width - tipW - 8, left));
+  if (top < 8) {
+    top = rect.bottom - panelRect.top + 8;
+  }
+  dom.treeTooltip.style.left = `${Math.round(left)}px`;
+  dom.treeTooltip.style.top = `${Math.round(top)}px`;
+}
+
+function hideNodeTooltip() {
+  dom.treeTooltip.classList.add("hidden");
+}
+
+function renderTree(treeData, { animate = false } = {}) {
+  state.lastTreeData = treeData;
+  const { rootId, childrenMap, bestLcaId, confirmedPathIds, discardedNodeIds, nodeHeat } = treeData;
+
+  hideNodeTooltip();
   const totalVisible = Object.keys(childrenMap).length;
   dom.mobileTreeBadge.textContent = String(totalVisible);
+
+  dom.btnToggleFullPath.classList.toggle("hidden", !state.finished);
+  dom.btnToggleFullPath.textContent = state.expandTargetPath ? "Vista compacta" : "Ver ruta completa";
 
   const hasDiscarded = discardedNodeIds.size > 0;
   dom.btnToggleDiscarded.classList.toggle("hidden", !hasDiscarded);
@@ -881,6 +1173,8 @@ function renderTree(treeData) {
   dom.treeRoot.appendChild(nodesLayer);
 
   const hideDisc = state.hideDiscarded && hasDiscarded;
+  const enteringNodeId = animate ? state.lastGuessedId : null;
+  const pulseLcaId = animate ? state.lastImprovedLcaId : null;
   const layoutNodes = new Map();
 
   function buildLayoutNode(nodeId) {
@@ -889,10 +1183,12 @@ function renderTree(treeData) {
     const isConfirmed = isMystery || confirmedPathIds.has(nodeId);
     const isDiscarded = !isMystery && discardedNodeIds.has(nodeId);
     const isLeaf = isMystery || Boolean(node?.isLeaf);
+    const heat = isMystery ? "target" : nodeHeat?.[nodeId] || "";
 
     const el = document.createElement(isMystery ? "span" : "button");
     if (!isMystery) el.type = "button";
     el.className = "tree-node-btn";
+    if (heat) el.dataset.heat = heat;
 
     if (isMystery) {
       el.classList.add("node-mystery");
@@ -910,6 +1206,8 @@ function renderTree(treeData) {
       }
       if (isDiscarded) el.classList.add("node-discarded");
       if (state.finished && nodeId === state.target.id) el.classList.add("node-correct");
+      if (nodeId === enteringNodeId) el.classList.add("node-entering");
+      if (nodeId === pulseLcaId) el.classList.add("node-lca-pulse");
 
       let inner = `<span>${escapeHtml(node.name)}</span>`;
       if (node.meta?.symbol) {
@@ -919,7 +1217,14 @@ function renderTree(treeData) {
         inner += `<span class="node-tag">Más cercano</span>`;
       }
       el.innerHTML = inner;
-      el.addEventListener("click", () => inspectNode(nodeId));
+      el.addEventListener("click", () => {
+        hideNodeTooltip();
+        inspectNode(nodeId);
+      });
+      el.addEventListener("mouseenter", () => showNodeTooltip(node, el));
+      el.addEventListener("mouseleave", hideNodeTooltip);
+      el.addEventListener("focus", () => showNodeTooltip(node, el));
+      el.addEventListener("blur", hideNodeTooltip);
     }
 
     nodesLayer.appendChild(el);
@@ -956,6 +1261,7 @@ function renderTree(treeData) {
       isConfirmed,
       isDiscarded,
       isLeaf,
+      heat,
       el,
       w: el.offsetWidth,
       h: el.offsetHeight,
@@ -1059,7 +1365,11 @@ function renderTree(treeData) {
       } else {
         edgeClass += "edge-discarded-branch";
       }
+      if (!child.isMystery && (child.id === enteringNodeId || child.id === pulseLcaId)) {
+        edgeClass += " edge-entering";
+      }
       path.setAttribute("class", edgeClass);
+      if (child.heat) path.dataset.heat = child.heat;
       svg.appendChild(path);
 
       drawEdges(child);
@@ -1077,6 +1387,11 @@ function renderTree(treeData) {
 
   state.lastCanvasSize = { width: canvasW, height: canvasH };
   applyTreeZoom();
+
+  if (animate) {
+    state.lastGuessedId = null;
+    state.lastImprovedLcaId = null;
+  }
 }
 
 function inspectNode(nodeId) {
@@ -1089,6 +1404,7 @@ function inspectNode(nodeId) {
   } else {
     dom.inspectorTitle.textContent = node.name;
   }
+  dom.inspectorVisual.innerHTML = renderParticleIllustration(node);
   dom.inspectorDesc.textContent = node.isLeaf ? node.meta.hint : node.description;
 
   dom.inspectorMeta.innerHTML = "";
@@ -1098,6 +1414,9 @@ function inspectNode(nodeId) {
       ["Espín", node.meta.spin],
       ["Masa", node.meta.mass],
       ["Año", node.meta.year],
+      ["Composición", node.meta.composition],
+      ["Interacciones", node.meta.interactions],
+      ["Estabilidad", node.meta.stability],
     ];
     for (const [k, v] of fields) {
       const chip = document.createElement("span");
@@ -1105,6 +1424,12 @@ function inspectNode(nodeId) {
       chip.innerHTML = `${escapeHtml(k)}: <strong>${escapeHtml(v)}</strong>`;
       dom.inspectorMeta.appendChild(chip);
     }
+  } else {
+    const count = countDescendantLeaves(node.id, state.nodes);
+    const chip = document.createElement("span");
+    chip.className = "meta-chip";
+    chip.innerHTML = `Rama: <strong>${count} ${count === 1 ? "partícula" : "partículas"}</strong>`;
+    dom.inspectorMeta.appendChild(chip);
   }
 
   dom.inspector.classList.remove("hidden");
@@ -1136,11 +1461,15 @@ function openResultModal() {
     <h3 style="margin:0 0 0.45rem;">${escapeHtml(t.name)} <span class="node-symbol">${formatSymbolHtml(
       t.meta.symbol
     )}</span></h3>
+    <div class="summary-visual">${renderParticleIllustration(t)}</div>
     <div class="inspector-meta" style="margin-top:0;">
       <span class="meta-chip">Carga: <strong>${escapeHtml(t.meta.charge)}</strong></span>
       <span class="meta-chip">Espín: <strong>${escapeHtml(t.meta.spin)}</strong></span>
       <span class="meta-chip">Masa: <strong>${escapeHtml(t.meta.mass)}</strong></span>
       <span class="meta-chip">Año: <strong>${escapeHtml(t.meta.year)}</strong></span>
+      <span class="meta-chip">Composición: <strong>${escapeHtml(t.meta.composition)}</strong></span>
+      <span class="meta-chip">Interacciones: <strong>${escapeHtml(t.meta.interactions)}</strong></span>
+      <span class="meta-chip">Estabilidad: <strong>${escapeHtml(t.meta.stability)}</strong></span>
     </div>
     <p class="summary-hint">${escapeHtml(t.meta.hint)}</p>
   `;

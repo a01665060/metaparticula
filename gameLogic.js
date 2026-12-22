@@ -114,12 +114,35 @@ export function searchParticles(query, nodes, guessedIds) {
 }
 
 /**
+ * Cuenta cuántas partículas (nodos hoja) descienden de una categoría dada.
+ */
+export function countDescendantLeaves(categoryId, nodes) {
+  if (!categoryId || !Array.isArray(nodes)) return 0;
+  const nodeMap = buildNodeMap(nodes);
+  let count = 0;
+  for (const node of nodes) {
+    if (!node.isLeaf) continue;
+    let cur = node;
+    while (cur) {
+      if (cur.id === categoryId) {
+        count += 1;
+        break;
+      }
+      cur = cur.parentId ? nodeMap[cur.parentId] : null;
+    }
+  }
+  return count;
+}
+
+/**
  * Construye el subárbol descubierto estilo Metazooa (comprimido por LCAs):
  * - Un intento suelto cuelga directo de su último ancestro común con la secreta.
  * - Dos o más intentos de una misma rama descartada se agrupan bajo su categoría común.
  * - Las categorías intermedias con un solo hijo visible se omiten para mantener el árbol limpio.
+ * - Al finalizar con expandTargetPath=true, revela la jerarquía completa hasta el objetivo.
  */
-export function buildDiscoveredTree(guesses, targetId, nodeMap, isFinished) {
+export function buildDiscoveredTree(guesses, targetId, nodeMap, isFinished, options = {}) {
+  const { expandTargetPath = false } = options;
   let bestLcaId = "root";
   let bestDepth = 0;
   const guessedSet = new Set();
@@ -133,6 +156,7 @@ export function buildDiscoveredTree(guesses, targetId, nodeMap, isFinished) {
   }
 
   // Incluir siempre el objetivo al construir rutas para detectar los LCAs con la secreta
+  const targetPath = targetId && nodeMap[targetId] ? getPathToRoot(targetId, nodeMap) : ["root"];
   const terminalIds = new Set(guessedSet);
   if (targetId && nodeMap[targetId]) {
     terminalIds.add(targetId);
@@ -158,6 +182,11 @@ export function buildDiscoveredTree(guesses, targetId, nodeMap, isFinished) {
   }
   if (isFinished && targetId && nodeMap[targetId]) {
     keptNodeIds.add(targetId);
+    if (expandTargetPath) {
+      for (const pid of targetPath) {
+        keptNodeIds.add(pid);
+      }
+    }
   }
   for (const [id, children] of rawChildrenMap.entries()) {
     if (children.size >= 2) {
@@ -204,6 +233,31 @@ export function buildDiscoveredTree(guesses, targetId, nodeMap, isFinished) {
     }
   }
 
+  // Nivel de cercanía por nodo para colorear ramas y hojas
+  const nodeHeat = {};
+  const targetDepth = Math.max(1, targetPath.length - 1);
+  for (const id of keptNodeIds) {
+    if (isFinished && id === targetId) {
+      nodeHeat[id] = "target";
+    } else if (id === "root") {
+      nodeHeat[id] = "root";
+    } else if (confirmedPathIds.has(id)) {
+      const d = targetPath.indexOf(id);
+      const r = d >= 0 ? d / targetDepth : 0;
+      nodeHeat[id] = r >= 0.7 ? "path-3" : r >= 0.4 ? "path-2" : "path-1";
+    } else {
+      const nodePath = getPathToRoot(id, nodeMap);
+      let lcaDepth = 0;
+      const lim = Math.min(nodePath.length, targetPath.length);
+      for (let i = 0; i < lim; i++) {
+        if (nodePath[i] === targetPath[i]) lcaDepth = i;
+        else break;
+      }
+      const steps = targetDepth - lcaDepth;
+      nodeHeat[id] = steps <= 1 ? "hot" : steps === 2 ? "warm" : "far";
+    }
+  }
+
   return {
     rootId: "root",
     childrenMap,
@@ -211,6 +265,7 @@ export function buildDiscoveredTree(guesses, targetId, nodeMap, isFinished) {
     bestDepth,
     confirmedPathIds,
     discardedNodeIds,
+    nodeHeat,
   };
 }
 
@@ -234,6 +289,26 @@ export function generateShareText({ mode, dateKey, guesses, won }) {
     .join("");
 
   return blocks ? `${header}\n${blocks}` : header;
+}
+
+export function generateChallengeShareText({ guesses, won, challengeUrl }) {
+  const blocks = guesses
+    .map((g) => {
+      if (g.isCorrect) return "🟢";
+      if (g.stepsFromTarget <= 1) return "🟡";
+      if (g.stepsFromTarget === 2) return "🔵";
+      return "⚪";
+    })
+    .join("");
+
+  const header = won
+    ? `⚛ MetaPartícula — ¡La adiviné en ${guesses.length}/${MAX_ATTEMPTS}!`
+    : `⚛ MetaPartícula — Se me resistió esta partícula (X/${MAX_ATTEMPTS})`;
+  const cta = won
+    ? `¿Puedes superarme? ${challengeUrl}`
+    : `¿Tú puedes adivinarla? ${challengeUrl}`;
+
+  return blocks ? `${header}\n${blocks}\n${cta}` : `${header}\n${cta}`;
 }
 
 const CHALLENGE_KEY = "MP26";
