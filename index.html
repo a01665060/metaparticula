@@ -7,6 +7,8 @@
   <meta name="description" content="Adivina la partícula secreta en 10 intentos explorando el árbol taxonómico de 65 partículas elementales, compuestas, cuasipartículas e hipotéticas." />
   <meta name="theme-color" content="#0b0f19" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://a01665060.github.io/metaparticula/" />
   <meta property="og:title" content="MetaPartícula — Adivina la partícula" />
@@ -43,9 +45,10 @@
 
       <div class="header-actions">
         <span id="attempts-pill" class="attempts-pill" title="Intentos realizados">0 / 10</span>
-        <button id="btn-collection" class="icon-btn" aria-label="Colección de partículas" title="Colección (0/65)">📖</button>
+        <button id="btn-collection" class="icon-btn" aria-label="Colección de partículas" title="Colección (0/80)">📖</button>
         <button id="btn-challenge" class="icon-btn" aria-label="Retar a un amigo" title="Retar a un amigo">🔗</button>
         <button id="btn-stats" class="icon-btn" aria-label="Estadísticas" title="Estadísticas">📊</button>
+        <button id="btn-sound" class="icon-btn" aria-label="Silenciar sonidos" title="Sonidos activados">🔊</button>
         <button id="btn-theme" class="icon-btn" aria-label="Cambiar tema" title="Cambiar a tema claro">☀</button>
         <button id="btn-help" class="icon-btn" aria-label="Cómo jugar" title="Cómo jugar">?</button>
       </div>
@@ -74,6 +77,7 @@
         <div class="search-header">
           <label for="particle-input" class="section-label">Propón una partícula</label>
           <div class="search-actions">
+            <span id="practice-streak-pill" class="badge-accent hidden"></span>
             <button id="btn-view-result" class="btn-ghost hidden" type="button">Ver resultado</button>
             <button id="btn-give-up" class="btn-ghost btn-danger-ghost hidden" type="button">Rendirse</button>
             <button id="btn-new-practice" class="btn-ghost hidden" type="button">Nueva partida</button>
@@ -106,7 +110,7 @@
       <section class="card hints-card">
         <div class="card-title-row">
           <h2>Pistas de laboratorio</h2>
-          <span id="hint-progress" class="badge-muted">0 / 3 desbloqueadas</span>
+          <span id="hint-progress" class="badge-muted">0 / 4 desbloqueadas</span>
         </div>
         <div id="hints-container" class="hints-grid"></div>
       </section>
@@ -208,9 +212,28 @@
       <ol class="help-steps">
         <li>Tu objetivo es descubrir la <strong>partícula secreta</strong> en un máximo de <strong>10 intentos</strong>.</li>
         <li>Cada vez que propones una partícula, el juego dibuja su ruta y resalta el <strong>ancestro común más cercano</strong> que comparte con la respuesta.</li>
-        <li>Usa el árbol para descartar ramas enteras (Elementales, Compuestas, Cuasipartículas o Hipotéticas) y acercarte a la familia exacta.</li>
-        <li>Si fallas varios intentos, se desbloquean automáticamente <strong>pistas de laboratorio</strong> (carga, espín, año y pista textual).</li>
+        <li>Usa el color de las ramas para orientarte: <strong>ocre</strong> (lejos), <strong>oliva</strong> (cerca), <strong>cian/verde azulado</strong> (ruta confirmada).</li>
+        <li>Se desbloquean automáticamente <strong>4 pistas de laboratorio</strong> (tras 2, 4, 6 y 8 intentos): interacciones/estabilidad, carga/espín, masa/año y nota.</li>
       </ol>
+      <div class="help-example" aria-label="Ejemplo visual del árbol">
+        <svg viewBox="0 0 320 124" width="320" height="124">
+          <path d="M 160 28 C 160 44, 72 44, 72 62" fill="none" stroke="#9a703a" stroke-width="2" />
+          <path d="M 160 28 C 160 44, 214 44, 214 60" fill="none" stroke="#0891b2" stroke-width="3" />
+          <path d="M 214 82 C 214 94, 166 94, 166 100" fill="none" stroke="#34d399" stroke-width="2.2" stroke-dasharray="4 3" />
+          <path d="M 214 82 C 214 94, 266 94, 266 100" fill="none" stroke="#5a8f56" stroke-width="2" />
+          <rect x="92" y="6" width="136" height="22" rx="6" fill="#1d4ed8" />
+          <text x="160" y="20.5" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="system-ui, sans-serif">Partículas y Materia</text>
+          <rect x="40" y="60" width="64" height="22" rx="4" fill="#161e31" stroke="#9a703a" stroke-width="1.5" />
+          <text x="72" y="74.5" text-anchor="middle" fill="#f1f5f9" font-size="10" font-family="system-ui, sans-serif">Protón</text>
+          <rect x="174" y="59" width="80" height="23" rx="6" fill="#0891b2" />
+          <text x="214" y="74" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="system-ui, sans-serif">Fermiones</text>
+          <rect x="116" y="98" width="100" height="22" rx="4" fill="rgba(52,211,153,0.16)" stroke="#34d399" stroke-width="1.4" stroke-dasharray="4 2" />
+          <text x="166" y="112.5" text-anchor="middle" fill="#34d399" font-size="9.5" font-weight="700" font-family="system-ui, sans-serif">? Secreta</text>
+          <rect x="230" y="98" width="72" height="22" rx="4" fill="#161e31" stroke="#5a8f56" stroke-width="1.5" />
+          <text x="266" y="112.5" text-anchor="middle" fill="#f1f5f9" font-size="10" font-family="system-ui, sans-serif">Electrón</text>
+        </svg>
+        <p>Ejemplo: la partícula secreta comparte <strong>Fermiones</strong> con Electrón (muy cerca) y solo la raíz con Protón (lejos).</p>
+      </div>
       <div class="modal-actions">
         <button id="btn-start-playing" class="btn-primary" type="button">Entendido, a jugar</button>
       </div>
@@ -246,6 +269,19 @@
 
       <h3 class="dist-title">Distribución de intentos</h3>
       <div id="stats-distribution" class="stats-distribution"></div>
+
+      <div class="backup-section">
+        <h3 class="dist-title">Respaldo de progreso</h3>
+        <div class="backup-actions">
+          <button id="btn-export-progress" class="btn-secondary" type="button">Exportar código</button>
+          <button id="btn-import-progress" class="btn-secondary" type="button">Importar código</button>
+        </div>
+        <div id="backup-panel" class="backup-panel hidden">
+          <textarea id="backup-textarea" class="share-fallback-text" rows="3" placeholder="Pega aquí tu código de respaldo..."></textarea>
+          <button id="btn-apply-backup" class="btn-primary hidden" type="button">Aplicar respaldo</button>
+          <p id="backup-feedback" class="share-feedback hidden"></p>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -261,7 +297,7 @@
         <label for="challenge-search" class="section-label">Partícula del reto</label>
         <div class="challenge-filter-row">
           <input id="challenge-search" type="text" class="challenge-search" placeholder="Filtrar por nombre o símbolo..." autocomplete="off" />
-          <span id="challenge-match-count" class="badge-muted">65</span>
+          <span id="challenge-match-count" class="badge-muted">80</span>
         </div>
         <div class="challenge-select-row">
           <select id="challenge-particle-select" class="challenge-select"></select>
@@ -286,14 +322,20 @@
       <button id="btn-close-collection" class="modal-close" aria-label="Cerrar">✕</button>
       <span class="badge-accent">Enciclopedia</span>
       <h2 id="collection-title">Colección de partículas</h2>
-      <p id="collection-progress-text" class="modal-subtitle">0 / 65 descubiertas</p>
+      <p id="collection-progress-text" class="modal-subtitle">0 / 80 descubiertas</p>
 
       <div class="collection-progress-bar" aria-hidden="true">
         <div id="collection-progress-fill" class="collection-progress-fill"></div>
       </div>
 
+      <div class="collection-tabs" role="tablist" aria-label="Vista de colección">
+        <button id="btn-col-cards" class="collection-tab-btn active" type="button">Tarjetas</button>
+        <button id="btn-col-tree" class="collection-tab-btn" type="button">Árbol taxonómico</button>
+      </div>
+
       <div id="collection-detail" class="collection-detail hidden"></div>
       <div id="collection-groups" class="collection-groups"></div>
+      <div id="collection-tree-view" class="collection-tree-view hidden"></div>
     </div>
   </div>
 

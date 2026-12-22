@@ -524,6 +524,110 @@ const SPECIFIC_RENDERERS = {
     <text x="120" y="113" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="ui-monospace, monospace">puros gluones unidos (0 quarks)</text>
   `, "Bola de Gluones — estado ligado exclusivo de gluones", "g_gb", "#34d399", "#fbbf24"),
 
+  // 15 nuevas partículas (catálogo ampliado a 80 hojas)
+  antineutron: () => renderBaryon({ labels: ["ū", "d̄", "d̄"], colors: ["#06b6d4", "#d946ef", "#eab308"], halo: "#94a3b8", isAnti: true, caption: "Antineutrón — antimateria del neutrón (ūd̄d̄)" }),
+  lambda_c: () => renderBaryon({ labels: ["u", "d", "c"], colors: ["#ef4444", "#3b82f6", "#f59e0b"], halo: "#f59e0b", caption: "Barión Lambda Encantado — (udc)" }),
+  meson_phi: () => renderMeson({ q1: "s", q2: "s̄", c1: "#10b981", c2: "#0d9488", tubeColor: "#14b8a6", caption: "Mesón Phi — strangeonio (s + s̄)" }),
+  meson_omega: () => renderMeson({ q1: "q", q2: "q̄", c1: "#ef4444", c2: "#3b82f6", tubeColor: "#60a5fa", caption: "Mesón Omega — vectorial neutro (uū+dd̄)/√2" }),
+
+  skyrmion: () => wrapSvg(`
+    <circle cx="120" cy="62" r="42" fill="#06b6d4" fill-opacity="0.1" stroke="#06b6d4" stroke-opacity="0.5" stroke-width="1.6" />
+    <circle cx="120" cy="62" r="24" fill="none" stroke="#38bdf8" stroke-opacity="0.65" stroke-width="2" stroke-dasharray="6 4" />
+    <path d="M 120 24 A 38 38 0 0 1 158 62" fill="none" stroke="#22d3ee" stroke-width="2.2" />
+    <path d="M 158 62 A 38 38 0 0 1 120 100" fill="none" stroke="#38bdf8" stroke-width="2.2" />
+    <path d="M 120 100 A 38 38 0 0 1 82 62" fill="none" stroke="#0284c7" stroke-width="2.2" />
+    <path d="M 82 62 A 38 38 0 0 1 120 24" fill="none" stroke="#22d3ee" stroke-width="2.2" />
+    <circle cx="120" cy="62" r="8" fill="#f43f5e" />
+    <text x="120" y="114" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="ui-monospace, monospace">remolino magnético topológico</text>
+  `, "Skyrmión — textura estable de espines", "g_sky", "#06b6d4", "#f43f5e"),
+
+  fermion_majorana: () => wrapSvg(`
+    <rect x="52" y="54" width="136" height="16" rx="8" fill="#334155" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.4" />
+    ${quarkOrb(52, 62, 16, "#a855f7", "γM")}
+    ${quarkOrb(188, 62, 16, "#a855f7", "γM")}
+    <text x="120" y="42" text-anchor="middle" fill="#d8b4fe" font-size="11" font-weight="700" font-family="ui-monospace, monospace">γ = γ† (propia antipartícula)</text>
+    <text x="120" y="109" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="ui-monospace, monospace">modos cero en superconductor topológico</text>
+  `, "Fermión de Majorana — modo topológico", "g_maj", "#a855f7", "#38bdf8"),
+
+  fermion_weyl: () => wrapSvg(`
+    <polygon points="80,22 160,22 120,62" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-width="1.6" />
+    <polygon points="80,102 160,102 120,62" fill="#ec4899" fill-opacity="0.18" stroke="#ec4899" stroke-width="1.6" />
+    <circle cx="120" cy="62" r="5" fill="#fbbf24" />
+    <line x1="168" y1="36" x2="196" y2="36" stroke="#34d399" stroke-width="2.2" />
+    <polygon points="200,36 192,31 192,41" fill="#34d399" />
+    <text x="120" y="115" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="ui-monospace, monospace">cono de Weyl · fermión quiral sin masa</text>
+  `, "Fermión de Weyl — cruce lineal de bandas", "g_weyl", "#38bdf8", "#ec4899"),
+
+  trion: () => wrapSvg(`
+    <circle cx="120" cy="62" r="42" fill="#f59e0b" fill-opacity="0.09" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="5 3" />
+    <polygon points="120,34 90,82 150,82" fill="none" stroke="#94a3b8" stroke-width="1.5" />
+    ${quarkOrb(120, 34, 13, "#0f172a", "h⁺", "#fbbf24")}
+    ${quarkOrb(90, 82, 13, "#38bdf8", "e⁻")}
+    ${quarkOrb(150, 82, 13, "#38bdf8", "e⁻")}
+    <text x="120" y="114" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="ui-monospace, monospace">excitón cargado (2e⁻ + h⁺ o e⁻ + 2h⁺)</text>
+  `, "Trión — complejo ligado de 3 portadores", "g_tri", "#fbbf24", "#38bdf8"),
+
+  biexciton: () => wrapSvg(`
+    <rect x="64" y="28" width="112" height="68" rx="34" fill="#34d399" fill-opacity="0.09" stroke="#34d399" stroke-opacity="0.5" stroke-width="1.5" stroke-dasharray="5 3" />
+    ${quarkOrb(92, 48, 12, "#38bdf8", "e⁻")}
+    ${quarkOrb(148, 48, 12, "#0f172a", "h⁺", "#fbbf24")}
+    ${quarkOrb(92, 78, 12, "#0f172a", "h⁺", "#fbbf24")}
+    ${quarkOrb(148, 78, 12, "#38bdf8", "e⁻")}
+    <text x="120" y="113" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="ui-monospace, monospace">molécula de dos excitones ligados</text>
+  `, "Biexcitón — estado ligado XX (2e⁻ + 2h⁺)", "g_biex", "#34d399", "#fbbf24"),
+
+  boson_x: () => wrapSvg(`
+    <line x1="28" y1="30" x2="88" y2="62" stroke="#ef4444" stroke-width="2.4" />
+    <line x1="88" y1="62" x2="28" y2="94" stroke="#3b82f6" stroke-width="2.4" />
+    <path d="${wavePath(88, 152, 62, 7, 3)}" fill="none" stroke="#f59e0b" stroke-width="3" />
+    <line x1="152" y1="62" x2="212" y2="30" stroke="#34d399" stroke-width="2.4" />
+    <line x1="152" y1="62" x2="212" y2="94" stroke="#38bdf8" stroke-width="2.4" />
+    <text x="120" y="44" text-anchor="middle" fill="#fcd34d" font-size="11" font-weight="700" font-family="ui-monospace, monospace">X_GUT</text>
+    <text x="120" y="110" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="ui-monospace, monospace">Gran Unificación · q ↔ leptón</text>
+  `, "Bosón X — hipotética desintegración del protón", "g_bx", "#f59e0b", "#ef4444"),
+
+  squark: () => wrapSvg(`
+    <line x1="120" y1="22" x2="120" y2="100" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4 3" />
+    ${quarkOrb(76, 62, 16, "#ef4444", "q")}
+    ${quarkOrb(164, 62, 16, "#f97316", "q̃")}
+    <text x="76" y="34" text-anchor="middle" fill="#fca5a5" font-size="9" font-family="ui-monospace, monospace">espín 1/2</text>
+    <text x="164" y="34" text-anchor="middle" fill="#fdba74" font-size="9" font-family="ui-monospace, monospace">espín 0</text>
+    <text x="120" y="113" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="ui-monospace, monospace">supercompañero escalar del quark</text>
+  `, "Squark — predicción supersimétrica (SUSY)", "g_sq", "#f97316", "#ef4444"),
+
+  fotino: () => wrapSvg(`
+    <line x1="120" y1="22" x2="120" y2="100" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4 3" />
+    ${quarkOrb(76, 62, 16, "#fbbf24", "γ")}
+    ${quarkOrb(164, 62, 16, "#eab308", "γ̃")}
+    <text x="76" y="34" text-anchor="middle" fill="#fde68a" font-size="9" font-family="ui-monospace, monospace">espín 1</text>
+    <text x="164" y="34" text-anchor="middle" fill="#fef08a" font-size="9" font-family="ui-monospace, monospace">espín 1/2</text>
+    <text x="120" y="113" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="ui-monospace, monospace">supercompañero fermiónico del fotón</text>
+  `, "Fotino — componente neutro de SUSY", "g_fot", "#fbbf24", "#eab308"),
+
+  boson_goldstone: () => wrapSvg(`
+    <ellipse cx="120" cy="64" rx="68" ry="22" fill="none" stroke="#34d399" stroke-width="3" stroke-opacity="0.7" />
+    <ellipse cx="120" cy="52" rx="22" ry="8" fill="#64748b" fill-opacity="0.25" stroke="#94a3b8" stroke-width="1.4" />
+    <circle cx="182" cy="70" r="9" fill="#34d399" stroke="#ffffff" stroke-width="1.4" />
+    <text x="120" y="24" text-anchor="middle" fill="#6ee7b7" font-size="10.5" font-weight="700" font-family="ui-monospace, monospace">modo sin masa (valle circular)</text>
+    <text x="120" y="112" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="ui-monospace, monospace">ruptura espontánea de simetría global</text>
+  `, "Bosón de Goldstone — excitación angular de vacío", "g_gold", "#34d399", "#38bdf8"),
+
+  dilaton: () => wrapSvg(`
+    <circle cx="120" cy="62" r="46" fill="none" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="5 4" />
+    <circle cx="120" cy="62" r="32" fill="none" stroke="#818cf8" stroke-opacity="0.55" stroke-width="1.8" />
+    <circle cx="120" cy="62" r="18" fill="#6366f1" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.4" />
+    <text x="120" y="66.5" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700" font-family="ui-monospace, monospace">ΦD</text>
+    <text x="120" y="114" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="ui-monospace, monospace">escala del acoplamiento en cuerdas</text>
+  `, "Dilatón — campo escalar de dimensiones extra", "g_dil", "#6366f1", "#38bdf8"),
+
+  leptoquark: () => wrapSvg(`
+    <rect x="64" y="48" width="112" height="28" rx="14" fill="#a855f7" fill-opacity="0.16" stroke="#a855f7" stroke-width="1.8" />
+    ${quarkOrb(64, 62, 16, "#ef4444", "q")}
+    <text x="120" y="66" text-anchor="middle" fill="#e9d5ff" font-size="11" font-weight="700" font-family="ui-monospace, monospace">LQ</text>
+    ${quarkOrb(176, 62, 16, "#38bdf8", "l")}
+    <text x="120" y="109" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="ui-monospace, monospace">puente directo entre quarks y leptones</text>
+  `, "Leptoquark — acopla color y número leptónico", "g_lq", "#a855f7", "#ef4444"),
+
   // Categorías taxonómicas (18)
   root: () => wrapSvg(`
     <ellipse cx="120" cy="62" rx="46" ry="18" fill="none" stroke="#38bdf8" stroke-width="2" />

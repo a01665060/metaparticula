@@ -1565,5 +1565,329 @@
                      "interactions":  "Fuerte, Gravedad",
                      "stability":  "Teórica (inestable, ~10⁻²³ s)"
                  }
+    },
+    {
+        "id":  "antineutron",
+        "name":  "Antineutrón",
+        "isLeaf":  true,
+        "meta":  {
+                     "year":  1956,
+                     "symbol":  "n̄",
+                     "mass":  "939.6 MeV/c²",
+                     "interactions":  "Fuerte, EM (dipolo), Débil, Gravedad",
+                     "hint":  "Contraparte de antimateria del neutrón; aunque también es neutro, posee momento magnético opuesto y se aniquila con neutrones.",
+                     "composition":  "ūd̄d̄ (1 anti-up, 2 anti-down)",
+                     "stability":  "Inestable (~14 min 38 s libre)",
+                     "charge":  "0",
+                     "spin":  "1/2"
+                 },
+        "synonyms":  [
+                         "n-bar",
+                         "antineutron"
+                     ],
+        "parentId":  "bariones"
+    },
+    {
+        "id":  "lambda_c",
+        "name":  "Barión Lambda Encantado",
+        "isLeaf":  true,
+        "meta":  {
+                     "year":  1979,
+                     "symbol":  "Λ_c⁺",
+                     "mass":  "2.286 GeV/c²",
+                     "interactions":  "Fuerte, EM, Débil, Gravedad",
+                     "hint":  "El barión más ligero que contiene un quark charm (udc); decae por interacción débil en menos de una billonésima de segundo.",
+                     "composition":  "udc (up, down, charm)",
+                     "stability":  "Inestable (~2×10⁻¹³ s)",
+                     "charge":  "+1",
+                     "spin":  "1/2"
+                 },
+        "synonyms":  [
+                         "lambda c",
+                         "barion lambda encantado",
+                         "lambda encantado",
+                         "Λc+"
+                     ],
+        "parentId":  "bariones"
+    },
+    {
+        "id":  "meson_phi",
+        "name":  "Mesón Phi",
+        "isLeaf":  true,
+        "meta":  {
+                     "year":  1962,
+                     "symbol":  "φ(1020)",
+                     "mass":  "1.019 GeV/c²",
+                     "interactions":  "Fuerte, EM, Débil, Gravedad",
+                     "hint":  "Mesón vectorial formado casi por completo por un quark strange y un antiquark strange (ss̄); decae preferentemente en pares de kaones.",
+                     "composition":  "ss̄ (strange + antistrange)",
+                     "stability":  "Inestable (~1.5×10⁻²² s)",
+                     "charge":  "0",
+                     "spin":  "1"
+                 },
+        "synonyms":  [
+                         "meson phi",
+                         "phi 1020",
+                         "strangeonio"
+                     ],
+        "parentId":  "mesones"
+    },
+    {
+        "id":  "meson_omega",
+        "name":  "Mesón Omega",
+        "isLeaf":  true,
+        "meta":  {
+                     "year":  1961,
+                     "symbol":  "ω(782)",
+                     "mass":  "782.7 MeV/c²",
+                     "interactions":  "Fuerte, EM, Débil, Gravedad",
+                     "hint":  "Mesón vectorial neutro sin sabor neto; junto con el pión y el rho ayuda a describir las fuerzas nucleares a corta distancia.",
+                     "composition":  "(uū + dd̄)/√2",
+                     "stability":  "Inestable (~7.8×10⁻²³ s)",
+                     "charge":  "0",
+                     "spin":  "1"
+                 },
+        "synonyms":  [
+                         "meson omega",
+                         "omega 782"
+                     ],
+        "parentId":  "mesones"
+    },
+    {
+        "id":  "skyrmion",
+        "name":  "Skyrmión",
+        "isLeaf":  true,
+        "meta":  {
+                     "year":  1962,
+                     "symbol":  "Sk",
+                     "mass":  "Efectiva",
+                     "interactions":  "Electromagnética (intercambio y DMI)",
+                     "hint":  "Textura magnética en remolino topológicamente estable a escala nanométrica; prometedor para memorias espintrónicas ultradensas.",
+                     "composition":  "Vórtice colectivo de espines magnéticos",
+                     "stability":  "Topológicamente estable",
+                     "charge":  "0",
+                     "spin":  "Topológico"
+                 },
+        "synonyms":  [
+                         "skyrmion",
+                         "vortice magnetico"
+                     ],
+        "parentId":  "cuasiparticulas"
+    },
+    {
+        "id":  "fermion_majorana",
+        "name":  "Fermión de Majorana",
+        "isLeaf":  true,
+        "meta":  {
+                     "year":  1937,
+                     "symbol":  "γ_M",
+                     "mass":  "Efectiva (0)",
+                     "interactions":  "Electromagnética (superconductores topológicos)",
+                     "hint":  "Cuasipartícula que es su propia antipartícula; buscada en superconductores topológicos para construir cúbits tolerantes a fallos.",
+                     "composition":  "Superposición cuántica electrón–hueco",
+                     "stability":  "Protegida topológicamente",
+                     "charge":  "0",
+                     "spin":  "1/2 (efectivo)"
+                 },
+        "synonyms":  [
+                         "majorana",
+                         "modo cero de majorana",
+                         "fermion de majorana"
+                     ],
+        "parentId":  "cuasiparticulas"
+    },
+    {
+        "id":  "fermion_weyl",
+        "name":  "Fermión de Weyl",
+        "isLeaf":  true,
+        "meta":  {
+                     "year":  1929,
+                     "symbol":  "ψ_W",
+                     "mass":  "Efectiva (0)",
+                     "interactions":  "Electromagnética",
+                     "hint":  "Cuasipartícula quiral sin masa observada en semimetales de Weyl, capaz de conducir corriente con dispersión mínima.",
+                     "composition":  "Excitación electrónica quiral en banda de Dirac",
+                     "stability":  "Estable en el cristal",
+                     "charge":  "-1 (efectiva)",
+                     "spin":  "1/2 (quiral)"
+                 },
+        "synonyms":  [
+                         "weyl",
+                         "fermion de weyl",
+                         "semimetal de weyl"
+                     ],
+        "parentId":  "cuasiparticulas"
+    },
+    {
+        "id":  "trion",
+        "name":  "Trión",
+        "isLeaf":  true,
+        "meta":  {
+                     "year":  1958,
+                     "symbol":  "X±",
+                     "mass":  "Efectiva",
+                     "interactions":  "Electromagnética",
+                     "hint":  "Cuasipartícula cargada formada por tres portadores ligados en un semiconductor: dos electrones y un hueco, o dos huecos y un electrón.",
+                     "composition":  "2e⁻ + h⁺ o e⁻ + 2h⁺",
+                     "stability":  "Transitoria (ps – ns)",
+                     "charge":  "±1",
+                     "spin":  "1/2"
+                 },
+        "synonyms":  [
+                         "trion",
+                         "exciton cargado"
+                     ],
+        "parentId":  "cuasiparticulas"
+    },
+    {
+        "id":  "biexciton",
+        "name":  "Biexcitón",
+        "isLeaf":  true,
+        "meta":  {
+                     "year":  1958,
+                     "symbol":  "XX",
+                     "mass":  "Efectiva",
+                     "interactions":  "Electromagnética",
+                     "hint":  "Estado ligado de dos excitones en un semiconductor, análogo a una molécula de hidrógeno compuesta de electrones y huecos.",
+                     "composition":  "2 electrones + 2 huecos (2e⁻ + 2h⁺)",
+                     "stability":  "Transitoria (ps)",
+                     "charge":  "0",
+                     "spin":  "0"
+                 },
+        "synonyms":  [
+                         "biexciton",
+                         "molecula exciton"
+                     ],
+        "parentId":  "cuasiparticulas"
+    },
+    {
+        "id":  "boson_x",
+        "name":  "Bosón X",
+        "isLeaf":  true,
+        "meta":  {
+                     "year":  1974,
+                     "symbol":  "X_GUT",
+                     "mass":  "~10¹⁵ GeV/c²",
+                     "interactions":  "Fuerte, EM, Débil, Gravedad",
+                     "hint":  "Bosón de gauge supermasivo predicho por teorías de Gran Unificación que permitiría la desintegración del protón.",
+                     "composition":  "Elemental hipotética (GUT)",
+                     "stability":  "Teórica (inestable)",
+                     "charge":  "±4/3",
+                     "spin":  "1"
+                 },
+        "synonyms":  [
+                         "boson x",
+                         "particula x",
+                         "leptoquark gut"
+                     ],
+        "parentId":  "hipoteticas"
+    },
+    {
+        "id":  "squark",
+        "name":  "Squark",
+        "isLeaf":  true,
+        "meta":  {
+                     "year":  1974,
+                     "symbol":  "q̃",
+                     "mass":  "\u003e 1 TeV/c²",
+                     "interactions":  "Fuerte, EM, Débil, Gravedad",
+                     "hint":  "Supercompañero bosónico de espín 0 de los quarks predicho por la supersimetría; buscado intensamente en colisiones del LHC.",
+                     "composition":  "Elemental hipotética (SUSY)",
+                     "stability":  "Teórica (inestable)",
+                     "charge":  "+2/3 o -1/3",
+                     "spin":  "0"
+                 },
+        "synonyms":  [
+                         "esquark",
+                         "supercompañero del quark",
+                         "squark"
+                     ],
+        "parentId":  "hipoteticas"
+    },
+    {
+        "id":  "fotino",
+        "name":  "Fotino",
+        "isLeaf":  true,
+        "meta":  {
+                     "year":  1974,
+                     "symbol":  "γ̃",
+                     "mass":  "Desconocida",
+                     "interactions":  "EM (vía lazos), Débil, Gravedad",
+                     "hint":  "Supercompañero fermiónico hipotético del fotón; en modelos supersimétricos se mezcla para formar parte del neutralino.",
+                     "composition":  "Elemental hipotética (SUSY)",
+                     "stability":  "Teórica",
+                     "charge":  "0",
+                     "spin":  "1/2"
+                 },
+        "synonyms":  [
+                         "photino",
+                         "supercompañero del foton",
+                         "fotino"
+                     ],
+        "parentId":  "hipoteticas"
+    },
+    {
+        "id":  "boson_goldstone",
+        "name":  "Bosón de Goldstone",
+        "isLeaf":  true,
+        "meta":  {
+                     "year":  1960,
+                     "symbol":  "π_G",
+                     "mass":  "0",
+                     "interactions":  "Depende de la simetría rota",
+                     "hint":  "Bosón escalar sin masa que aparece necesariamente cuando una simetría continua global se rompe espontáneamente.",
+                     "composition":  "Modo escalar de ruptura de simetría",
+                     "stability":  "Teórica (estable si exacto)",
+                     "charge":  "0",
+                     "spin":  "0"
+                 },
+        "synonyms":  [
+                         "goldstone",
+                         "boson de nambu-goldstone",
+                         "boson de goldstone"
+                     ],
+        "parentId":  "hipoteticas"
+    },
+    {
+        "id":  "dilaton",
+        "name":  "Dilatón",
+        "isLeaf":  true,
+        "meta":  {
+                     "year":  1974,
+                     "symbol":  "Φ_D",
+                     "mass":  "Desconocida",
+                     "interactions":  "Gravedad y acoplamientos universales",
+                     "hint":  "Partícula escalar hipotética predicha por la teoría de cuerdas y modelos de dimensiones extra que regula la intensidad de los acoplamientos.",
+                     "composition":  "Elemental hipotética (cuerdas / Kaluza–Klein)",
+                     "stability":  "Teórica",
+                     "charge":  "0",
+                     "spin":  "0"
+                 },
+        "synonyms":  [
+                         "dilaton",
+                         "campo dilaton"
+                     ],
+        "parentId":  "hipoteticas"
+    },
+    {
+        "id":  "leptoquark",
+        "name":  "Leptoquark",
+        "isLeaf":  true,
+        "meta":  {
+                     "year":  1974,
+                     "symbol":  "LQ",
+                     "mass":  "\u003e 1.5 TeV/c²",
+                     "interactions":  "Fuerte, EM, Débil, Gravedad",
+                     "hint":  "Partícula hipotética que porta carga de color y acopla directamente quarks con leptones en teorías más allá del Modelo Estándar.",
+                     "composition":  "Elemental hipotética (GUT / BSM)",
+                     "stability":  "Teórica (inestable)",
+                     "charge":  "±1/3, ±2/3, ±4/3 o ±5/3",
+                     "spin":  "0 o 1"
+                 },
+        "synonyms":  [
+                         "leptoquark",
+                         "boson leptoquark"
+                     ],
+        "parentId":  "hipoteticas"
     }
 ]

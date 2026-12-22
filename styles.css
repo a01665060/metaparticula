@@ -1602,6 +1602,145 @@ body {
   background: var(--accent-soft);
 }
 
+/* --- Mini ejemplo visual en la guía --- */
+.help-example {
+  margin: 0 0 1.1rem;
+  padding: 0.7rem 0.75rem 0.55rem;
+  border-radius: var(--radius-md);
+  background: #0d1424;
+  border: 1px solid var(--border);
+  text-align: center;
+}
+
+[data-theme="light"] .help-example {
+  background: #1e293b;
+}
+
+.help-example svg {
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.help-example p {
+  margin: 0.45rem 0 0;
+  font-size: 0.76rem;
+  color: #cbd5e1;
+}
+
+/* --- Respaldo de progreso en estadísticas --- */
+.backup-section {
+  margin-top: 1.15rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.backup-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.backup-actions button {
+  flex: 1;
+}
+
+.backup-panel {
+  margin-top: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.backup-error {
+  color: var(--danger) !important;
+}
+
+/* --- Pestañas y vista de árbol en la Colección --- */
+.collection-tabs {
+  display: inline-flex;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px;
+  margin-bottom: 0.9rem;
+  width: 100%;
+}
+
+.collection-tab-btn {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.83rem;
+  font-weight: 600;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.collection-tab-btn.active {
+  background: var(--accent);
+  color: #06131f;
+}
+
+[data-theme="light"] .collection-tab-btn.active {
+  color: #ffffff;
+}
+
+.collection-tree-view {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.col-tree-node {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.col-tree-children {
+  margin-left: 0.9rem;
+  padding-left: 0.85rem;
+  border-left: 2px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.col-tree-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  align-self: flex-start;
+  padding: 0.3rem 0.65rem;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.col-tree-leaves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.col-tree-leaf {
+  padding: 0.25rem 0.55rem;
+  font-size: 0.75rem;
+}
+
+.search-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
 .challenge-select {
   flex: 1;
   min-width: 0;

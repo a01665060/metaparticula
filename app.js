@@ -16,13 +16,25 @@ import {
   decodeChallengeId,
   getDefaultStats,
   recordDailyResult,
+  exportProgressCode,
+  importProgressCode,
 } from "./gameLogic.js";
 import { renderParticleIllustration } from "./particleVisuals.js";
+import {
+  isSoundEnabled,
+  setSoundEnabled,
+  playGuessSound,
+  playCloserSound,
+  playWinSound,
+  playLoseSound,
+  launchConfetti,
+} from "./soundAndFx.js";
 
 const STORAGE_KEY_PREFIX = "metaparticula_daily_";
 const THEME_STORAGE_KEY = "metaparticula_theme";
 const STATS_STORAGE_KEY = "metaparticula_daily_stats";
 const COLLECTION_STORAGE_KEY = "metaparticula_collection";
+const PRACTICE_STREAK_KEY = "metaparticula_practice_streak";
 const SVG_NS = "http://www.w3.org/2000/svg";
 const MYSTERY_NODE_ID = "__mystery__";
 
@@ -52,6 +64,8 @@ const state = {
   mobileView: "controls",
   stats: getDefaultStats(),
   collection: new Set(),
+  practiceStreak: { current: 0, best: 0 },
+  collectionView: "cards",
   resizeTimer: null,
 };
 
@@ -63,6 +77,7 @@ const dom = {
   btnCollection: document.getElementById("btn-collection"),
   btnChallenge: document.getElementById("btn-challenge"),
   btnStats: document.getElementById("btn-stats"),
+  btnSound: document.getElementById("btn-sound"),
   btnTheme: document.getElementById("btn-theme"),
   btnHelp: document.getElementById("btn-help"),
   appLayout: document.querySelector(".app-layout"),
@@ -72,6 +87,7 @@ const dom = {
   mobileTreeBadge: document.getElementById("mobile-tree-badge"),
   challengeBanner: document.getElementById("challenge-banner"),
   btnExitChallenge: document.getElementById("btn-exit-challenge"),
+  practiceStreakPill: document.getElementById("practice-streak-pill"),
   btnViewResult: document.getElementById("btn-view-result"),
   btnGiveUp: document.getElementById("btn-give-up"),
   btnNewPractice: document.getElementById("btn-new-practice"),
@@ -120,6 +136,12 @@ const dom = {
   statStreak: document.getElementById("stat-streak"),
   statMaxStreak: document.getElementById("stat-max-streak"),
   statsDistribution: document.getElementById("stats-distribution"),
+  btnExportProgress: document.getElementById("btn-export-progress"),
+  btnImportProgress: document.getElementById("btn-import-progress"),
+  backupPanel: document.getElementById("backup-panel"),
+  backupTextarea: document.getElementById("backup-textarea"),
+  btnApplyBackup: document.getElementById("btn-apply-backup"),
+  backupFeedback: document.getElementById("backup-feedback"),
   challengeModal: document.getElementById("challenge-modal"),
   btnCloseChallenge: document.getElementById("btn-close-challenge"),
   challengeSearch: document.getElementById("challenge-search"),
@@ -135,7 +157,10 @@ const dom = {
   collectionProgressText: document.getElementById("collection-progress-text"),
   collectionProgressFill: document.getElementById("collection-progress-fill"),
   collectionDetail: document.getElementById("collection-detail"),
+  btnColCards: document.getElementById("btn-col-cards"),
+  btnColTree: document.getElementById("btn-col-tree"),
   collectionGroups: document.getElementById("collection-groups"),
+  collectionTreeView: document.getElementById("collection-tree-view"),
   helpModal: document.getElementById("help-modal"),
   btnCloseHelp: document.getElementById("btn-close-help"),
   btnStartPlaying: document.getElementById("btn-start-playing"),
@@ -187,6 +212,47 @@ function resetGiveUpConfirm() {
   dom.btnGiveUp.textContent = "Rendirse";
 }
 
+function updateSoundButton() {
+  const on = isSoundEnabled();
+  dom.btnSound.textContent = on ? "🔊" : "🔇";
+  const label = on ? "Sonidos activados (clic para silenciar)" : "Sonidos silenciados (clic para activar)";
+  dom.btnSound.title = label;
+  dom.btnSound.setAttribute("aria-label", label);
+}
+
+function toggleSound() {
+  setSoundEnabled(!isSoundEnabled());
+  updateSoundButton();
+  if (isSoundEnabled()) playCloserSound();
+}
+
+function loadPracticeStreak() {
+  try {
+    const raw = localStorage.getItem(PRACTICE_STREAK_KEY);
+    if (!raw) return { current: 0, best: 0 };
+    const p = JSON.parse(raw);
+    const current = Math.max(0, Number(p.current) || 0);
+    const best = Math.max(current, Number(p.best) || 0);
+    return { current, best };
+  } catch {
+    return { current: 0, best: 0 };
+  }
+}
+
+function savePracticeStreak() {
+  localStorage.setItem(PRACTICE_STREAK_KEY, JSON.stringify(state.practiceStreak));
+}
+
+function renderPracticeStreak() {
+  if (state.mode !== "practice") {
+    dom.practiceStreakPill.classList.add("hidden");
+    return;
+  }
+  const { current, best } = state.practiceStreak;
+  dom.practiceStreakPill.textContent = `🔥 ${current} · Récord ${best}`;
+  dom.practiceStreakPill.classList.remove("hidden");
+}
+
 function handleGiveUpClick() {
   if (state.mode === "daily" || state.finished) return;
   if (!dom.btnGiveUp.classList.contains("confirming")) {
@@ -199,6 +265,11 @@ function handleGiveUpClick() {
   state.finished = true;
   state.won = false;
   state.gaveUp = true;
+  if (state.mode === "practice") {
+    state.practiceStreak.current = 0;
+    savePracticeStreak();
+  }
+  playLoseSound();
   closeAutocomplete();
   renderAll();
   setTimeout(openResultModal, 220);
@@ -294,7 +365,66 @@ function openStatsModal() {
     dom.statsDistribution.appendChild(row);
   }
 
+  dom.backupPanel.classList.add("hidden");
+  dom.backupFeedback.classList.add("hidden");
   dom.statsModal.classList.remove("hidden");
+}
+
+function setBackupFeedback(msg, isError = false) {
+  dom.backupFeedback.textContent = msg;
+  dom.backupFeedback.classList.toggle("backup-error", isError);
+  dom.backupFeedback.classList.remove("hidden");
+}
+
+async function handleExportProgress() {
+  const code = exportProgressCode({
+    stats: state.stats,
+    collection: state.collection,
+    practiceStreak: state.practiceStreak,
+  });
+  dom.backupTextarea.value = code;
+  dom.backupTextarea.readOnly = true;
+  dom.btnApplyBackup.classList.add("hidden");
+  dom.backupPanel.classList.remove("hidden");
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error("no clipboard");
+    await navigator.clipboard.writeText(code);
+    setBackupFeedback("¡Código de respaldo copiado al portapapeles!");
+  } catch {
+    dom.backupTextarea.focus();
+    dom.backupTextarea.select();
+    setBackupFeedback("Copia este código para guardar tu progreso.");
+  }
+}
+
+function handleOpenImportProgress() {
+  dom.backupTextarea.value = "";
+  dom.backupTextarea.readOnly = false;
+  dom.btnApplyBackup.classList.remove("hidden");
+  dom.backupFeedback.classList.add("hidden");
+  dom.backupPanel.classList.remove("hidden");
+  dom.backupTextarea.focus();
+}
+
+function handleApplyBackup() {
+  const validLeafIds = new Set(state.nodes.filter((n) => n.isLeaf).map((n) => n.id));
+  const imported = importProgressCode(dom.backupTextarea.value.trim(), validLeafIds);
+  if (!imported) {
+    setBackupFeedback("El código no es válido o está incompleto.", true);
+    return;
+  }
+  state.stats = imported.stats;
+  state.collection = imported.collection;
+  state.practiceStreak = imported.practiceStreak;
+  saveStats();
+  saveCollection();
+  savePracticeStreak();
+  updateCollectionButtonTitle();
+  renderPracticeStreak();
+  openStatsModal();
+  dom.backupPanel.classList.remove("hidden");
+  dom.btnApplyBackup.classList.add("hidden");
+  setBackupFeedback(`¡Progreso restaurado! (${state.collection.size}/${validLeafIds.size} en colección)`);
 }
 
 function isAnyModalOpen() {
@@ -329,7 +459,7 @@ function saveCollection() {
 }
 
 function updateCollectionButtonTitle() {
-  const total = state.nodes.filter((n) => n.isLeaf).length || 65;
+  const total = state.nodes.filter((n) => n.isLeaf).length || 80;
   dom.btnCollection.title = `Colección (${state.collection.size}/${total})`;
 }
 
@@ -430,7 +560,92 @@ function openCollectionModal() {
     dom.collectionGroups.appendChild(section);
   }
 
+  setCollectionView(state.collectionView);
+  renderCollectionTree();
   dom.collectionModal.classList.remove("hidden");
+}
+
+function setCollectionView(view) {
+  state.collectionView = view;
+  dom.btnColCards.classList.toggle("active", view === "cards");
+  dom.btnColTree.classList.toggle("active", view === "tree");
+  dom.collectionGroups.classList.toggle("hidden", view !== "cards");
+  dom.collectionTreeView.classList.toggle("hidden", view !== "tree");
+}
+
+function renderCollectionTree() {
+  const childrenMap = {};
+  for (const n of state.nodes) childrenMap[n.id] = [];
+  for (const n of state.nodes) {
+    if (n.parentId && childrenMap[n.parentId]) childrenMap[n.parentId].push(n.id);
+  }
+
+  function buildSubtree(nodeId) {
+    const node = state.nodeMap[nodeId];
+    const wrap = document.createElement("div");
+    wrap.className = "col-tree-node";
+
+    const rawKids = childrenMap[nodeId] || [];
+    const cats = rawKids
+      .filter((id) => !state.nodeMap[id].isLeaf)
+      .sort((a, b) => state.nodeMap[a].name.localeCompare(state.nodeMap[b].name, "es"));
+    const leaves = rawKids
+      .filter((id) => state.nodeMap[id].isLeaf)
+      .sort((a, b) => state.nodeMap[a].name.localeCompare(state.nodeMap[b].name, "es"));
+
+    const total = countDescendantLeaves(nodeId, state.nodes);
+    const unlocked = state.nodes.filter(
+      (n) => n.isLeaf && state.collection.has(n.id) && getPathToRoot(n.id, state.nodeMap).includes(nodeId)
+    ).length;
+
+    const head = document.createElement("div");
+    head.className = "col-tree-head";
+    head.innerHTML = `<span>${escapeHtml(node.name)}</span><span class="badge-muted">${unlocked}/${total}</span>`;
+    wrap.appendChild(head);
+
+    if (cats.length > 0 || leaves.length > 0) {
+      const childrenWrap = document.createElement("div");
+      childrenWrap.className = "col-tree-children";
+
+      if (leaves.length > 0) {
+        const leafRow = document.createElement("div");
+        leafRow.className = "col-tree-leaves";
+        for (const lid of leaves) {
+          const leaf = state.nodeMap[lid];
+          const isUnlocked = state.collection.has(lid);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `collection-item col-tree-leaf${isUnlocked ? "" : " locked"}`;
+          if (isUnlocked) {
+            btn.innerHTML = `<span>${escapeHtml(leaf.name)}</span><span class="node-symbol">${formatSymbolHtml(leaf.meta.symbol)}</span>`;
+            btn.addEventListener("click", () => {
+              dom.collectionTreeView.querySelectorAll(".collection-item.selected").forEach((el) => {
+                el.classList.remove("selected");
+              });
+              btn.classList.add("selected");
+              renderCollectionDetail(leaf);
+            });
+          } else {
+            btn.disabled = true;
+            btn.textContent = "???";
+          }
+          leafRow.appendChild(btn);
+        }
+        childrenWrap.appendChild(leafRow);
+      }
+
+      for (const cid of cats) {
+        childrenWrap.appendChild(buildSubtree(cid));
+      }
+
+      wrap.appendChild(childrenWrap);
+    }
+
+    return wrap;
+  }
+
+  dom.collectionTreeView.innerHTML = "";
+  dom.collectionTreeView.appendChild(buildSubtree("root"));
 }
 
 function populateChallengeSelect(filterQuery = "") {
@@ -592,8 +807,10 @@ function setMobileView(view) {
 
 async function init() {
   initTheme();
+  updateSoundButton();
   state.stats = loadStats();
   state.collection = loadCollection();
+  state.practiceStreak = loadPracticeStreak();
   try {
     const res = await fetch("./particles.json");
     if (!res.ok) throw new Error("No se pudo cargar particles.json");
@@ -616,6 +833,10 @@ async function init() {
 
     if (state.countdownInterval) clearInterval(state.countdownInterval);
     state.countdownInterval = setInterval(updateDailyCountdown, 1000);
+
+    if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
   } catch (err) {
     dom.statusBanner.textContent =
       "Error cargando particles.json. Asegúrate de abrir el sitio desde un servidor local (ej. Live Server o Vercel).";
@@ -628,13 +849,20 @@ function bindEvents() {
   dom.btnCollection.addEventListener("click", openCollectionModal);
   dom.btnChallenge.addEventListener("click", () => openChallengeModal());
   dom.btnStats.addEventListener("click", openStatsModal);
+  dom.btnSound.addEventListener("click", toggleSound);
   dom.btnTheme.addEventListener("click", toggleTheme);
   dom.tabDaily.addEventListener("click", () => startMode("daily"));
   dom.tabPractice.addEventListener("click", () => startMode("practice"));
   dom.btnExitChallenge.addEventListener("click", () => startMode("daily"));
   dom.btnViewResult.addEventListener("click", openResultModal);
   dom.btnGiveUp.addEventListener("click", handleGiveUpClick);
-  dom.btnNewPractice.addEventListener("click", () => startPracticeRound());
+  dom.btnNewPractice.addEventListener("click", () => {
+    if (state.mode === "practice" && state.guesses.length > 0 && !state.finished) {
+      state.practiceStreak.current = 0;
+      savePracticeStreak();
+    }
+    startPracticeRound();
+  });
 
   dom.btnMobileControls.addEventListener("click", () => setMobileView("controls"));
   dom.btnMobileTree.addEventListener("click", () => setMobileView("tree"));
@@ -683,7 +911,12 @@ function bindEvents() {
   dom.btnStartPlaying.addEventListener("click", () => dom.helpModal.classList.add("hidden"));
 
   dom.btnCloseStats.addEventListener("click", () => dom.statsModal.classList.add("hidden"));
+  dom.btnExportProgress.addEventListener("click", handleExportProgress);
+  dom.btnImportProgress.addEventListener("click", handleOpenImportProgress);
+  dom.btnApplyBackup.addEventListener("click", handleApplyBackup);
   dom.btnCloseCollection.addEventListener("click", () => dom.collectionModal.classList.add("hidden"));
+  dom.btnColCards.addEventListener("click", () => setCollectionView("cards"));
+  dom.btnColTree.addEventListener("click", () => setCollectionView("tree"));
   dom.btnCloseChallenge.addEventListener("click", () => dom.challengeModal.classList.add("hidden"));
   dom.challengeSearch.addEventListener("input", () => populateChallengeSelect(dom.challengeSearch.value));
   dom.btnChallengeRandom.addEventListener("click", selectRandomChallengeParticle);
@@ -945,8 +1178,24 @@ function submitGuess(particleId) {
     state.won = true;
     state.finished = true;
     unlockParticle(state.target.id);
+    if (state.mode === "practice") {
+      state.practiceStreak.current += 1;
+      state.practiceStreak.best = Math.max(state.practiceStreak.best, state.practiceStreak.current);
+      savePracticeStreak();
+    }
+    playWinSound();
+    launchConfetti();
   } else if (state.guesses.length >= MAX_ATTEMPTS) {
     state.finished = true;
+    if (state.mode === "practice") {
+      state.practiceStreak.current = 0;
+      savePracticeStreak();
+    }
+    playLoseSound();
+  } else if (result.sharedDepth > prevDepth) {
+    playCloserSound();
+  } else {
+    playGuessSound();
   }
 
   saveDailyProgress();
@@ -998,6 +1247,7 @@ function renderAll({ animate = false } = {}) {
   }
 
   updateDailyCountdown();
+  renderPracticeStreak();
   const treeData = buildDiscoveredTree(state.guesses, state.target.id, state.nodeMap, state.finished, {
     expandTargetPath: state.expandTargetPath,
   });
@@ -1012,18 +1262,23 @@ function renderHints() {
 
   const hints = [
     {
-      unlockAt: 3,
-      label: "Pista 1 · Carga y Espín",
+      unlockAt: 2,
+      label: "Pista 1 · Interacciones y Estabilidad",
+      value: `${meta.interactions} · ${meta.stability}`,
+    },
+    {
+      unlockAt: 4,
+      label: "Pista 2 · Carga y Espín",
       value: `Carga: ${meta.charge} · Espín: ${meta.spin}`,
     },
     {
-      unlockAt: 5,
-      label: "Pista 2 · Masa y Año",
+      unlockAt: 6,
+      label: "Pista 3 · Masa y Año",
       value: `Masa: ${meta.mass} · Año: ${meta.year}`,
     },
     {
-      unlockAt: 7,
-      label: "Pista 3 · Nota de laboratorio",
+      unlockAt: 8,
+      label: "Pista 4 · Nota de laboratorio",
       value: meta.hint,
     },
   ];
@@ -1476,9 +1731,13 @@ function openResultModal() {
 
   if (state.mode === "daily") {
     const s = state.stats;
-    dom.resultStreakBadge.textContent = `🔥 Racha actual: ${s.currentStreak} ${
+    dom.resultStreakBadge.textContent = `🔥 Racha diaria: ${s.currentStreak} ${
       s.currentStreak === 1 ? "día" : "días"
     } · Mejor: ${s.maxStreak}`;
+    dom.resultStreakBadge.classList.remove("hidden");
+  } else if (state.mode === "practice") {
+    const p = state.practiceStreak;
+    dom.resultStreakBadge.textContent = `🔥 Racha de práctica: ${p.current} · Récord: ${p.best}`;
     dom.resultStreakBadge.classList.remove("hidden");
   } else {
     dom.resultStreakBadge.classList.add("hidden");

@@ -13,7 +13,7 @@ export function normalizeText(str = "") {
     .toLowerCase()
     .normalize("NFKD")
     .replace(/\u0304/g, "bar")
-    .replace(/([a-z])\u0303/g, (_, ch) => (ch === "n" ? "n" : `${ch}tilde`))
+    .replace(/([a-z\u0370-\u03ff])\u0303/g, (_, ch) => (ch === "n" ? "n" : `${ch}tilde`))
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/\u2212/g, "-")
     .replace(/_/g, "")
@@ -390,4 +390,57 @@ export function recordDailyResult(stats, { dateKey, won, attempts }) {
   }
   merged.lastCompletedDate = dateKey;
   return merged;
+}
+
+export function exportProgressCode({ stats, collection, practiceStreak }) {
+  const payload = {
+    v: 1,
+    s: stats || getDefaultStats(),
+    c: Array.from(collection || []),
+    p: {
+      current: Math.max(0, Number(practiceStreak?.current) || 0),
+      best: Math.max(0, Number(practiceStreak?.best) || 0),
+    },
+  };
+  const json = JSON.stringify(payload);
+  return btoa(json).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+export function importProgressCode(code, validLeafIds = null) {
+  if (!code || typeof code !== "string") return null;
+  try {
+    const clean = code.trim();
+    const padded = clean.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((clean.length + 3) % 4);
+    const parsed = JSON.parse(atob(padded));
+    if (!parsed || typeof parsed !== "object" || parsed.v !== 1) return null;
+
+    const base = getDefaultStats();
+    const s = parsed.s && typeof parsed.s === "object" ? parsed.s : {};
+    const stats = {
+      ...base,
+      played: Math.max(0, Number(s.played) || 0),
+      wins: Math.max(0, Number(s.wins) || 0),
+      currentStreak: Math.max(0, Number(s.currentStreak) || 0),
+      maxStreak: Math.max(0, Number(s.maxStreak) || 0),
+      lastCompletedDate: typeof s.lastCompletedDate === "string" ? s.lastCompletedDate : null,
+      lastWonDate: typeof s.lastWonDate === "string" ? s.lastWonDate : null,
+      distribution: { ...base.distribution, ...(s.distribution && typeof s.distribution === "object" ? s.distribution : {}) },
+    };
+
+    const rawCol = Array.isArray(parsed.c) ? parsed.c : [];
+    const collection = new Set(
+      rawCol.filter((id) => typeof id === "string" && (!validLeafIds || validLeafIds.has(id)))
+    );
+
+    const pCurrent = Math.max(0, Number(parsed.p?.current) || 0);
+    const pBest = Math.max(pCurrent, Number(parsed.p?.best) || 0);
+
+    return {
+      stats,
+      collection,
+      practiceStreak: { current: pCurrent, best: pBest },
+    };
+  } catch {
+    return null;
+  }
 }
